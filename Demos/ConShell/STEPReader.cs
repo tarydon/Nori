@@ -28,7 +28,6 @@ public partial class STEPReader {
 
    public Model3 Load () {
       Parse ();
-      AnalyzeAssembly ();
       Build ();
       if (IsSimplePart ()) 
          mModel.SetProp ("NAME", Nodes.First ().Value.Name);
@@ -97,8 +96,8 @@ public partial class STEPReader {
                RBool (), RBool (), RBool (), RInts (), RInts (), RDoubles (), RDoubles (), REnum ()));
             break;
          case CARTESIAN_POINT: slot = Add (Point3, RPoint3 ()); break;
-         case EDGE_LOOP or FILL_AREA_STYLE or PRESENTATION_STYLE_ASSIGNMENT or SHELL_BASED_SURFACE_MODEL 
-            or SURFACE_SIDE_STYLE or POLYLINE:
+         case EDGE_LOOP or FILL_AREA_STYLE or PRESENTATION_STYLE_ASSIGNMENT or SHELL_BASED_SURFACE_MODEL
+            or SURFACE_SIDE_STYLE or POLYLINE or GEOMETRIC_SET:
             slot = Add (Ints2, RRefs ()); 
             break;
          case CLOSED_SHELL or OPEN_SHELL: slot = Add (Ints, new IntSet (id, kind, RRefs ()));  break;
@@ -124,8 +123,11 @@ public partial class STEPReader {
             slot = Add (Int, RRef ());
             break;
          case MANIFOLD_SOLID_BREP: slot = Add (Manifold, RRef ()); break;
-         case ITEM_DEFINED_TRANSFORMATION or SHAPE_REPRESENTATION_RELATIONSHIP: 
-            RString (); slot = Add (TwoRef, new (RRef (), RRef ())); break;
+         case ITEM_DEFINED_TRANSFORMATION or SHAPE_REPRESENTATION_RELATIONSHIP:
+            RString (); int a = RRef (), b = RRef (); 
+            slot = Add (TwoRef, new (a, b)); 
+            if (kind == SHAPE_REPRESENTATION_RELATIONSHIP) ShapeReprRel.Add (a, b);
+            break;
          case LINE: slot = Add (Line, new (RRef (), RRef ())); break;
          case NEXT_ASSEMBLY_USAGE_OCCURRENCE: RString (); RString (); slot = Add (TwoRef, new (RRef (), RRef ())); break;
          case OFFSET_SURFACE: slot = Add (OffsetSurf, new (RRef (), RDouble ())); break;
@@ -334,7 +336,10 @@ public partial class STEPReader {
    List<Uncertainty> Uncertainty = [];
    List<Vector> Vector = [];
    List<Vector3> Vector3 = [];
+
    (EKind Kind, int Index)[] Data = new (EKind, int)[128];
+
+   Dictionary<int, int> ShapeReprRel = [];
 
    // Private data -------------------------------------------------------------
    // This converts keywords like LINE, CIRCLE, PRODUCT etc to EType enumerations

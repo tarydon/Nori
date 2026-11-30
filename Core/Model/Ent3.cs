@@ -531,6 +531,8 @@ public class E3Insert : Ent3 {
             // This insert points to a block that contains only one entity, which 
             // is also an insert. We can remove one level of indirection here
             if (mBlock.Ents[0] is E3Insert ei) {
+               if (!mXfm.IsIdentity && !ei.Xfm.IsIdentity)
+                  throw new NoriCodeException ("TO-CHECK");
                mBlock = ei.Block; mXfm *= ei.Xfm;
                return ESimplify.Update;
             }
@@ -569,5 +571,9 @@ public class Block3 {
    /// <summary>The VNode for this Block2 (if one has been created)</summary>
    public object? VNode { get => _vnode; set => _vnode = value; }
    object? _vnode;
+
+   public readonly static Block3 Empty = new ("EMPTY", []);
+
+   public override string ToString () => $"BLOCK '{mName}', {mEnts.Count} ents";
 }
 #endregion

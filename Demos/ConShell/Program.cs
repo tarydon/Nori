@@ -22,15 +22,20 @@ class Program {
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
          Console.Write ($"{i + 1}. {name} ");
-         FilterAssembly (name);
+         ProcessAssembly (name);
          Console.WriteLine ();
       }
    }
 
    static void ProcessAssembly (string name) {
-      var file = $"W:\\STEP\\{name}.stp";
-      var sr = new STEPReader (file);
-      var model = sr.Load ();      
+      try {
+         var file = $"W:\\STEP\\{name}.stp";
+         var sr = new STEPReader (file);
+         var model = sr.Load ();
+         if (model.Blocks.Count == 0) Move (name, "GOOD");
+      } catch {
+         Move (name, "BAD");
+      }
    }
 
    static void RegressionTest (string name) {
@@ -88,7 +93,7 @@ class Program {
          var model = sr.Load ();
          if (sr.IsSimplePart ()) Console.Write (" SIMPLE");
          else { Console.Write (" **ASSY**"); Move (name, "ASSY"); }
-      } catch (Exception e) {
+      } catch {
       }
    }
 

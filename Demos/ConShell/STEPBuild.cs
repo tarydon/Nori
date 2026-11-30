@@ -8,38 +8,37 @@ using static Nori.STEP.EKind;
 
 public partial class STEPReader {
    void Build () {
-      var span = ShapeRepr.AsSpan ();
-      for (int i = 0; i < span.Length; i++) {
-         ref readonly ShapeRepr sr = ref span[i];
-         if (sr.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION) {
-            bool done = false;
-            foreach (var n in sr.Items) {
-               var (kind, index) = Data[n];
-               switch (kind) {
-                  case MANIFOLD_SOLID_BREP:
-                     DoShell (Manifold[index], sr.Context); done = true;
-                     break;
-                  case BREP_WITH_VOIDS:
-                     var voids = BRepVoids[index];
-                     DoShell (voids.Outer, sr.Context);
-                     foreach (var k in voids.Inner) DoShell (k, sr.Context);
-                     done = true;
-                     break;
+      if (!BuildAssembly ()) {
+         var span = ShapeRepr.AsSpan ();
+         for (int i = 0; i < span.Length; i++) {
+            ref readonly ShapeRepr sr = ref span[i];
+            if (sr.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION) {
+               bool done = false;
+               foreach (var n in sr.Items) {
+                  var (kind, index) = Data[n];
+                  switch (kind) {
+                     case MANIFOLD_SOLID_BREP:
+                        DoShell (Manifold[index], sr.Context); done = true;
+                        break;
+                     case BREP_WITH_VOIDS:
+                        var voids = BRepVoids[index];
+                        DoShell (voids.Outer, sr.Context);
+                        foreach (var k in voids.Inner) DoShell (k, sr.Context);
+                        done = true;
+                        break;
+                  }
+                  if (mEnts.Count > 0) {
+                     Block3 block = new (index.ToString (), mEnts);
+                     mModel.Add (block);
+                     mModel.Ents.Add (new E3Insert (index, block, Matrix3.Identity));
+                     mEnts.Clear ();
+                  }
                }
-               if (mEnts.Count > 0) {
-                  Block3 block = new (index.ToString (), mEnts);
-                  mModel.Add (block);
-                  mModel.Ents.Add (new E3Insert (index, block, Matrix3.Identity));
-                  mEnts.Clear (); 
-               }
+               Check (done, 3);
             }
-            Check (done, 3);
          }
-      }
+      } 
       mModel.CleanupBlocks ();
-      if (mModel.Blocks.Count == 0) {
-         foreach (var ent in mModel.Ents) ent.Color = Color4.Nil;
-      }
       Simplify ();
    }
 
@@ -49,7 +48,29 @@ public partial class STEPReader {
             if (nurb.TrySimplify (out var ent)) 
                mModel.Ents[i] = ent;
       }
-   } 
+   }
+
+   Block3 DoAdvancedBRep (string name, int brep) {
+      ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (brep, ADVANCED_BREP_SHAPE_REPRESENTATION)];
+      foreach (var n in sr.Items) {
+         var (kind, index) = Data[n];
+         switch (kind) {
+            case MANIFOLD_SOLID_BREP:
+               DoShell (Manifold[index], sr.Context);
+               break;
+            case BREP_WITH_VOIDS:
+               var voids = BRepVoids[index];
+               DoShell (voids.Outer, sr.Context);
+               foreach (var k in voids.Inner) DoShell (k, sr.Context);
+               break;
+            case GEOMETRIC_SET: // TODO: Process this later to add free-space curves into the block 
+               break;
+            default: throw new BadCaseException (kind);
+         }
+      }
+      Block3 block = new (name, mEnts); mEnts.Clear ();
+      return block;
+   }
 
    void DoShell (int nShell, int nContext) {
       // First, try to get the units from the CONTEXT

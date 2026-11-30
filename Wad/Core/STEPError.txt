@@ -25,6 +25,7 @@
 25 | Ill formed QuasiCurve
 26 | Ill formed REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION
 28 | Different units for length and fudge
+29 | ADVANCED_BREP_SHAPE_REPRESENTATION not found
 
 100 | Not a PLANE
 101 | FACE.Dir == false

@@ -24,13 +24,10 @@ public partial class MainWindow : Window {
                                    .ToList ();
       mList.SelectionChanged += (s, e) => OnFileSelected ();
       mLegend.Text = """
-         D : DONE
-         U : UNIT
-         P : NURB-PLANE
-         C : NURB-CYLINDER
-         S : ASSY
-         M : MISC
-
+         G : GOOD
+         B : BAD
+         
+         F : Open in Flux
          2 : Drawing
          A : Toggle selection
          W : Toggle wireframe
@@ -44,12 +41,10 @@ public partial class MainWindow : Window {
 
    protected override void OnKeyDown (KeyEventArgs e) {
       switch (e.Key) {
-         case Key.D: MoveTo ("DONE"); break;
-         case Key.U: MoveTo ("UNIT"); break;
-         case Key.P: MoveTo ("NURB-PLANE"); break;
-         case Key.C: MoveTo ("NURB-CYLINDER"); break;
-         case Key.S: MoveTo ("ASSY"); break;
-         case Key.M: MoveTo ("MISC"); break;
+         case Key.G: MoveTo ("GOOD"); break;
+         case Key.B: MoveTo ("BAD"); break;
+         case Key.F: DoOpenInFlux (); break;
+
          case Key.A: (Lux.UIScene as STEPScene)?.ToggleSelection (); break;
          case Key.D2:
             var shmodel = new SheetMetalizer (mModel).Process ().Value;
@@ -101,7 +96,8 @@ public partial class MainWindow : Window {
       TraceVN.It.Clear ();
       Lib.Whiteboard["FILENAME"] = Path.GetFileNameWithoutExtension (file);
       var sw = new Stopwatch ();
-      var model = new STEPReader (mFile = file).Load ();
+      var sr = new STEPReader (mFile = file);
+      var model = sr.Load ();
       var loadTime = sw.ElapsedMilliseconds;
       mModel = model;
 
@@ -123,7 +119,9 @@ public partial class MainWindow : Window {
 
       var dv = model.Bound.DiagVector;
       mStatus.Text = $"{dv.X.RoundN ()} x {dv.Y.RoundN ()} x {dv.Z.RoundN ()}";
-
+      sr.PrintAssembly ();
+      Lib.Trace ($"{model.Blocks.Count} blocks");
+      Lib.Trace ($"Name: {model.Props.GetValueOrDefault ("NAME")}");
    }
    Model3 mModel = new ();
    string mFile = "";
@@ -207,9 +205,6 @@ class STEPScene : Scene3 {
          mSelected.ForEach (a => a.IsSelected = false); mSelected.Clear ();
          ent.IsSelected = true; mSelected.Add (ent);
       }
-
-      string S (Point3 p) 
-         => $"({Math.Round (p.X, 1)},{Math.Round (p.Y, 1)},{Math.Round (p.Z, 1)})";
    }
 
    readonly Model3 mModel;
