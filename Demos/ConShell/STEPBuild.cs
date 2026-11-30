@@ -28,8 +28,6 @@ public partial class STEPReader {
                }
                if (mEnts.Count > 0) {
                   Block3 block = new (index.ToString (), mEnts);
-                  Color4 color = Color4.RandomLight;
-                  mEnts.ForEach (a => a.Color = color);
                   mModel.Add (block);
                   mModel.Ents.Add (new E3Insert (index, block, Matrix3.Identity));
                   mEnts.Clear (); 

@@ -22,7 +22,7 @@ public partial class STEPReader {
    }
 
    public bool IsSimplePart () {
-      return Nodes.Count == 1 && Links.Count == 0 && !Nodes[0].IsAssembly;
+      return Nodes.Count == 1 && Links.Count == 0 && !Nodes.First ().Value.IsAssembly;
    }
 
    void PrintAssembly () {
@@ -33,12 +33,11 @@ public partial class STEPReader {
       void Dump (Node node, int level) {
          Lib.Trace (new string (' ', level * 2) + node);
          foreach (var link in node.Children) {
-            Lib.Trace (new string (' ', level * 2 + 1) + $"{link.ParentXfm} x {link.ChildXfm}");
+            Lib.Trace (new string (' ', level * 2 + 1) + $"LINK Xfms: {link.ParentXfm}x{link.ChildXfm}");
             var child = Nodes[link.Child];
             Dump (child, level + 1);
          }
       }
-      Console.ReadLine ();
    }
 
    void LoadInsert (int idXfm, int idLinks) {

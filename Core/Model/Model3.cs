@@ -13,7 +13,8 @@ public class Model3 {
    // Properties ---------------------------------------------------------------
    /// <summary>The list of blocks in the drawing</summary>
    /// New blocks are added by calling Add(Block2)
-   public IReadOnlyList<Block3> Blocks => mBlocks ?? [];
+   public IReadOnlyList<Block3> Blocks => mBlocks ?? sNoBlocks;
+   static readonly List<Block3> sNoBlocks = [];
    List<Block3>? mBlocks;
 
    /// <summary>The Bound of this Model</summary>
@@ -23,6 +24,13 @@ public class Model3 {
    /// <summary>The set of entities in this Model</summary>
    public AList<Ent3> Ents => mEnts;
    readonly AList<Ent3> mEnts = [];
+
+   /// <summary>
+   /// The set of named properties for this Model3
+   /// </summary>
+   public IReadOnlyDictionary<string, string> Props => mProps ?? sNoProps;
+   static readonly Dictionary<string, string> sNoProps = [];
+   Dictionary<string, string>? mProps;
 
    // Methods ------------------------------------------------------------------
    /// <summary>Adds a Block2 to the list of blocks in the drawing</summary>
@@ -70,6 +78,7 @@ public class Model3 {
          used.Add (ei.Block);
       for (int i = mBlocks.Count - 1; i >= 0; i--)
          if (!used.Contains (mBlocks[i])) { mBlocks.RemoveAt (i); result = true; }
+      if (mBlocks.Count == 0) mBlocks = null;
       return result;
    }
 
@@ -175,6 +184,12 @@ public class Model3 {
       }
       return sets;
    }
+
+   /// <summary>
+   /// Sets or updates a particular property in the Props dictionary
+   /// </summary>
+   public void SetProp (string name, string value) 
+      => (mProps ??= [])[name] = value;
 
    // Operators ----------------------------------------------------------------
    /// <summary>Returns a copy of the entire model transformed by the given matrix</summary>

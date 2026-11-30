@@ -46,11 +46,11 @@ Spline2
 SplineImp
   Nodes Knot
 Model3
-  Ents Bound Blocks
+  Ents Bound Blocks Props
 Ent3
   Id Flags Color
 E3Surface
-  Area Bound Domain Contours
+  Area -Bound Domain Contours
 E3ParaSurface
 E3CSSurface
   CS
@@ -116,3 +116,5 @@ E3Cone
   HalfAngle
 E3Sphere
   Radius
+E3Insert
+  Block.Name -Bound Xfm

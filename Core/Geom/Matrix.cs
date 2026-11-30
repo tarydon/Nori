@@ -97,6 +97,7 @@ public class Matrix2 (double m11, double m12, double m21, double m22, double x, 
 
 #region class Matrix3 ------------------------------------------------------------------------------
 /// <summary>Matrix working in 3 dimensions</summary>
+[AuPrimitive]
 public class Matrix3 : IEQuable<Matrix3> {
    // Constructors -------------------------------------------------------------
    /// <summary>Construct a Matrix3 given the 12 components</summary>
@@ -314,6 +315,57 @@ public class Matrix3 : IEQuable<Matrix3> {
    public CoordSystem ToCS ()
       => new (Point3.Zero * this, Vector3.XAxis * this, Vector3.YAxis * this);
 
+   /// <summary>
+   /// Extracts the quaternion of rotation from a matrix
+   /// </summary>
+   public Quaternion ToQuaternion () {
+      double x, y, z, w;
+      double trace = M11 + M22 + M33;
+      if (trace > 0) {
+         double f = Sqrt (trace + 1), s = 0.5 / f;
+         w = 0.5 * f; 
+         x = (M32 - M23) * s; y = (M13 - M31) * s; z = (M21 - M12) * s;
+      } else if (M11 > M22 && M11 > M33) {
+         double f = Sqrt (1 + M11 - M22 - M33), s = 0.5 / f;
+         x = 0.5 * f;
+         y = (M12 + M21) * s; z = (M13 + M31) * s; w = (M32 - M23) * s;
+      } else if (M22 > M33) {
+         double f = Sqrt (1 + M22 - M11 - M33), s = 0.5 / f;
+         y = 0.5 * f;
+         x = (M12 + M21) * s; z = (M23 + M32) * s;  w = (M13 - M31) * s;
+      } else {
+         double f = Sqrt (1 + M33 - M11 - M22), s = 0.5 / f;
+         z = 0.5 * f;
+         x = (M13 + M31) * s; y = (M23 + M32) * s; w = (M21 - M12) * s;
+      }
+      return w < 0 ? new (x, y, z, -w) : new (-x, -y, -z, w);
+   }
+
+   /// <summary>Writes a Matrix3 to a UTF8 stream</summary>
+   /// There are 4 different formats:
+   /// - "Identity" : Identity matrix
+   /// - "Trans(x,y,z)" : Translation by the given vector
+   /// - "Rot(x,y,z,a)" : Rotation about a given axis, by given angle (in degrees)
+   /// - "0,0,1|0,-1,0" : Origin at zero (0,0,0), VecX = 0,0,1, VecY = 0,-1,0
+   /// - "1,2,3|0,0,1|0,-1,0" : Origin at (1,2,3), VecX=(0,0,1), VecY=(0,-1,0)
+   public void Write (UTFWriter W) {
+      if (IsIdentity)
+         W.Write ("Ident"u8);
+      else if (IsTranslation)
+         W.Write ("Trans(").Write (DX).Write (',').Write (DY).Write (',').Write (DZ).Write (')');
+      else if (IsRotation) {
+         var q = ToQuaternion ();
+         var (v, ang) = (q.Axis, q.Angle.R2D ());
+         W.Write ("Rot(").Write (v.X).Write (',').Write (v.Y).Write (',').Write (v.Z).Write (',').Write (ang).Write (')');
+      } else {
+         W.Write ('(');
+         W.Write (M11).Write (',').Write (M12).Write (',').Write (M13).Write (" ,"u8);
+         W.Write (M21).Write (',').Write (M22).Write (',').Write (M23).Write (" ,"u8);
+         W.Write (M31).Write (',').Write (M32).Write (',').Write (M33).Write (" ,"u8);
+         W.Write (DX).Write (',').Write (DY).Write (',').Write (DZ).Write (')');
+      }
+   }
+
    // Operators ----------------------------------------------------------------
    /// <summary>Multiply two matrices together</summary>
    public static Matrix3 operator * (Matrix3 a, Matrix3 b) {
@@ -442,10 +494,7 @@ public class Matrix3 : IEQuable<Matrix3> {
       return tmp;
    }
 
-   public override string ToString ()
-      => string.Format ("[{0},{1},{2}, {3},{4},{5}, {6},{7},{8}, {9},{10},{11}]",
-            M11.S6 (), M12.S6 (), M13.S6 (), M21.S6 (), M22.S6 (), M23.S6 (),
-            M31.S6 (), M32.S6 (), M33.S6 (), DX.S6 (), DY.S6 (), DZ.S6 ());
+   public override string ToString () => UTFWriter.ToString (Write);
 
    // Private data -------------------------------------------------------------
    internal readonly double M11, M12, M13, M21, M22, M23, M31, M32, M33, DX, DY, DZ;

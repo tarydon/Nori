@@ -3,6 +3,7 @@
 // ║║║║╬║╔╣║ Shell for Nori console scratch applications
 // ╚╩═╩═╩╝╚╝ ───────────────────────────────────────────────────────────────────────────────────────
 using System.Diagnostics;
+using System.Text;
 using Nori;
 namespace ConShell;
 
@@ -21,17 +22,58 @@ class Program {
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
          Console.Write ($"{i + 1}. {name} ");
-         JustLoad (name);
+         FilterAssembly (name);
          Console.WriteLine ();
       }
    }
 
-   static void JustLoad (string name) {
+   static void ProcessAssembly (string name) {
+      var file = $"W:\\STEP\\{name}.stp";
+      var sr = new STEPReader (file);
+      var model = sr.Load ();      
+   }
+
+   static void RegressionTest (string name) {
+      var file = $"W:\\STEP\\{name}.stp";
+      var model = new STEPReader (file).Load ();
+      var file0 = $"W:\\STEP\\CURL\\{name}.curl";
+      var text1 = Encoding.UTF8.GetString (CurlWriter.SaveToByteArray (model));
+      if (!File.Exists (file0)) File.WriteAllText (file0, text1);
+      string text0 = File.ReadAllText (file0);
+      if (text0 != text1) {
+         string file1 = "c:\\etc\\test.curl";
+         File.WriteAllText (file1, text1);
+         Process.Start ("winmergeu.exe", $"{file0} {file1}").WaitForExit ();
+      }
+   }
+
+   // Tries to load an assembly part
+   static void LoadAssembly (string name) {
+      var file = $"W:\\STEP\\{name}.stp";
+      var sr = new STEPReader (file);
+      var model = sr.Load ();
+      bool s = sr.IsSimplePart ();
+      return;
+   }
+
+   // Filters for assembly parts and move those into 'ASSY'
+   static void FilterAssembly (string name) {
       var file = $"W:\\STEP\\{name}.stp";
       var sr = new STEPReader (file);
       try {
          var model = sr.Load ();
-         // Move (name, "GOOD");
+         if (!sr.IsSimplePart ()) { Move (name, "ASSY"); Console.Write ("  ***ASSY***"); }
+      } catch {
+      }
+   }
+
+   // Checks each file for crashing and moves the rest into 'GOOD'
+   static void LoadAndCrash (string name) {
+      var file = $"W:\\STEP\\{name}.stp";
+      var sr = new STEPReader (file);
+      try {
+         var model = sr.Load ();
+         Move (name, "GOOD");
       } catch (Exception e) {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");
@@ -108,45 +150,7 @@ class Program {
          return;
       }
       Console.WriteLine ();
-   }
-
-   // COMPARES with FLUX - if things pass here, move the file to TSHEETMETAL
-   static void CompareSheetMetal (string name) {
-      // Load the sheet metal model      
-      var file = $"W:\\STEP\\{name}.stp";
-      var sr = new STEPReader (file);
-      Model3 model = sr.Load ();
-
-      try {
-         var tup1 = new SheetMetalizer (model).Process ();
-         if (tup1.IsErr) {
-            Move (name, "THICKEN");
-            WriteY (tup1.Error.ToString ());
-            return;
-         }
-         var shmodel = tup1.Value;
-
-         var tup2 = new Unfolder (shmodel).Process ();
-         if (tup2.IsErr) {
-            Move (name, "UNFOLD");
-            WriteY (tup2.Error.ToString ());
-            return;
-         }
-
-         Dwg2 dwg = tup2.Value;
-         if (!dwg.MarkInOut ()) {
-            WriteY ("No outer contour");
-            Move (name, "MARKINOUT");
-            return;
-         }
-         VerifyDwg (name, shmodel, dwg);
-      } catch (Exception e) {
-         Move (name, "CRASH");
-         WriteY (e.Message);
-         return;
-      }
-      Console.WriteLine ();
-   }
+   }  
 
    static void VerifyDwg (string name, Model3 shModel, Dwg2 dwg) {
       var lines = File.ReadAllLines ($"W:\\STEP\\NOTES\\{name}.txt");
