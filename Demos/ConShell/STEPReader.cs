@@ -125,8 +125,11 @@ public partial class STEPReader {
          case MANIFOLD_SOLID_BREP: slot = Add (Manifold, RRef ()); break;
          case ITEM_DEFINED_TRANSFORMATION or SHAPE_REPRESENTATION_RELATIONSHIP:
             RString (); int a = RRef (), b = RRef (); 
-            slot = Add (TwoRef, new (a, b)); 
-            if (kind == SHAPE_REPRESENTATION_RELATIONSHIP) ShapeReprRel.Add (a, b);
+            slot = Add (TwoRef, new (a, b));
+            if (kind == SHAPE_REPRESENTATION_RELATIONSHIP) {
+               if (!ShapeReprRel.TryGetValue (a, out var list)) ShapeReprRel.Add (a, list = []);
+               list.Add (b);
+            }
             break;
          case LINE: slot = Add (Line, new (RRef (), RRef ())); break;
          case NEXT_ASSEMBLY_USAGE_OCCURRENCE: RString (); RString (); slot = Add (TwoRef, new (RRef (), RRef ())); break;
@@ -339,7 +342,7 @@ public partial class STEPReader {
 
    (EKind Kind, int Index)[] Data = new (EKind, int)[128];
 
-   Dictionary<int, int> ShapeReprRel = [];
+   Dictionary<int, List<int>> ShapeReprRel = [];
 
    // Private data -------------------------------------------------------------
    // This converts keywords like LINE, CIRCLE, PRODUCT etc to EType enumerations

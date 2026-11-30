@@ -33,7 +33,7 @@ public partial class STEPReader {
             int nBRep = GetBRep (node.ShapeRep); Check (nBRep > 0, 29);
             node.Block = DoAdvancedBRep (node.Name, nBRep);
          } else 
-            node.Block = new (node.Name, []);
+            node.Block = new (node.Name, CoordSystem.World, []);
       }
 
       // Let's handle the common case where the STEP file is a simple part, not an
@@ -77,7 +77,11 @@ public partial class STEPReader {
       switch (Data[n].Kind) {
          case ADVANCED_BREP_SHAPE_REPRESENTATION: return n;
       }
-      if (ShapeReprRel.TryGetValue (n, out int n2)) return GetBRep (n2);
+      if (ShapeReprRel.TryGetValue (n, out var list)) {
+         foreach (var n2 in list) {
+            int n3 = GetBRep (n2); if (n3 != 0) return n3;
+         }
+      }
       return 0; 
    }
 
@@ -124,9 +128,10 @@ public partial class STEPReader {
       var tup = Data[idShape];
       ref readonly ShapeRepr shapeRep = ref ShapeRepr.AsSpan ()[Data[idShape].Index];
       switch (tup.Kind) {
-         case SHAPE_REPRESENTATION:
+         case SHAPE_REPRESENTATION or ADVANCED_BREP_SHAPE_REPRESENTATION:
             Nodes.Add (idShape, new (prod.Name, tup.Kind, idProdDef, idShape, shapeRep.Items));
             break;
+         default: throw new BadCaseException (tup.Kind);
       }
    }
 
@@ -169,7 +174,6 @@ public partial class STEPReader {
       public readonly EKind Kind = kind;
       public readonly int ShapeRep = shapeRep;
       public readonly int Definition = defn;
-      public int BRep;
       public Block3 Block = Block3.Empty;
       public readonly int[] Items = items;
       public readonly List<Link> Children = [];
@@ -178,7 +182,6 @@ public partial class STEPReader {
       public override string ToString () {
          string type = IsLeaf ? "PART" : "ASSEMBLY";
          string s = $"{type} '{Name}' ShapeRep={ShapeRep} Defn={Definition} Items={Items.ToCSV ()}";
-         if (IsLeaf) s += $" BRep={BRep}";
          return s;
       }
    }

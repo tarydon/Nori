@@ -556,14 +556,17 @@ public class E3Insert : Ent3 {
 
 #region class E3Block ------------------------------------------------------------------------------
 public class Block3 {
-   Block3 () { mEnts = []; mName = ""; }
-   public Block3 (string name, IEnumerable<Ent3> ents) { mName = name; mEnts = [.. ents]; }
+   Block3 () { mEnts = []; Name = ""; }
+   public Block3 (string name, CoordSystem origin, IEnumerable<Ent3> ents) { 
+      Name = name; Origin = origin; mEnts = [.. ents]; 
+   }
+
+   public readonly CoordSystem Origin;
 
    public IReadOnlyList<Ent3> Ents => mEnts;
    readonly List<Ent3> mEnts;
 
-   public string Name => mName;
-   readonly string mName;
+   public readonly string Name;
 
    public void Add (Ent3 ent) => mEnts.Add (ent);
    internal void RemoveAt (int n) => mEnts.RemoveAt (n);
@@ -572,8 +575,8 @@ public class Block3 {
    public object? VNode { get => _vnode; set => _vnode = value; }
    object? _vnode;
 
-   public readonly static Block3 Empty = new ("EMPTY", []);
+   public readonly static Block3 Empty = new ("EMPTY", CoordSystem.World, []);
 
-   public override string ToString () => $"BLOCK '{mName}', {mEnts.Count} ents";
+   public override string ToString () => $"BLOCK '{Name}', {mEnts.Count} ents";
 }
 #endregion

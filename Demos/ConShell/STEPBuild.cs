@@ -28,7 +28,7 @@ public partial class STEPReader {
                         break;
                   }
                   if (mEnts.Count > 0) {
-                     Block3 block = new (index.ToString (), mEnts);
+                     Block3 block = new (index.ToString (), CoordSystem.World, mEnts);
                      mModel.Add (block);
                      mModel.Ents.Add (new E3Insert (index, block, Matrix3.Identity));
                      mEnts.Clear ();
@@ -51,13 +51,13 @@ public partial class STEPReader {
    }
 
    Block3 DoAdvancedBRep (string name, int brep) {
+      CoordSystem cs = CoordSystem.World;
       ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (brep, ADVANCED_BREP_SHAPE_REPRESENTATION)];
       foreach (var n in sr.Items) {
          var (kind, index) = Data[n];
          switch (kind) {
-            case MANIFOLD_SOLID_BREP:
-               DoShell (Manifold[index], sr.Context);
-               break;
+            case MANIFOLD_SOLID_BREP: DoShell (Manifold[index], sr.Context); break;
+            case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (n); break;
             case BREP_WITH_VOIDS:
                var voids = BRepVoids[index];
                DoShell (voids.Outer, sr.Context);
@@ -68,7 +68,7 @@ public partial class STEPReader {
             default: throw new BadCaseException (kind);
          }
       }
-      Block3 block = new (name, mEnts); mEnts.Clear ();
+      Block3 block = new (name, cs, mEnts); mEnts.Clear ();
       return block;
    }
 

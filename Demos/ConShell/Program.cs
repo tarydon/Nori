@@ -22,8 +22,22 @@ class Program {
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
          Console.Write ($"{i + 1}. {name} ");
-         ProcessAssembly (name);
+         LoadAndCrash (name);
          Console.WriteLine ();
+      }
+   }
+
+   // Checks each file for crashing and moves the rest into 'GOOD'
+   static void LoadAndCrash (string name) {
+      var file = $"W:\\STEP\\{name}.stp";
+      var sr = new STEPReader (file);
+      try {
+         var model = sr.Load ();
+         Move (name, "GOOD");
+      } catch (Exception e) {
+         Console.ForegroundColor = ConsoleColor.Yellow;
+         Console.Write ($" {e}");
+         Console.ResetColor ();
       }
    }
 
@@ -32,9 +46,10 @@ class Program {
          var file = $"W:\\STEP\\{name}.stp";
          var sr = new STEPReader (file);
          var model = sr.Load ();
-         if (model.Blocks.Count == 0) Move (name, "GOOD");
-      } catch {
-         Move (name, "BAD");
+         Move (name, "GOOD");
+      } catch (Exception e) {
+         Console.WriteLine (e.Message);
+         Environment.Exit (-1);
       }
    }
 
@@ -69,20 +84,6 @@ class Program {
          var model = sr.Load ();
          if (!sr.IsSimplePart ()) { Move (name, "ASSY"); Console.Write ("  ***ASSY***"); }
       } catch {
-      }
-   }
-
-   // Checks each file for crashing and moves the rest into 'GOOD'
-   static void LoadAndCrash (string name) {
-      var file = $"W:\\STEP\\{name}.stp";
-      var sr = new STEPReader (file);
-      try {
-         var model = sr.Load ();
-         Move (name, "GOOD");
-      } catch (Exception e) {
-         Console.ForegroundColor = ConsoleColor.Yellow;
-         Console.Write ($" {e.Message}");
-         Console.ResetColor ();
       }
    }
 
