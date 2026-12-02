@@ -29,8 +29,6 @@ public partial class STEPReader {
    public Model3 Load () {
       Parse ();
       Build ();
-      if (IsSimplePart ()) 
-         mModel.SetProp ("NAME", Nodes.First ().Value.Name);
       return mModel;
    }
 

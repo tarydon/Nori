@@ -22,7 +22,8 @@ class Program {
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
          Console.Write ($"{i + 1}. {name} ");
-         LoadAndCrash (name);
+         // LoadAndCrash (name);
+         RegressionTest (name);
          Console.WriteLine ();
       }
    }
@@ -33,23 +34,11 @@ class Program {
       var sr = new STEPReader (file);
       try {
          var model = sr.Load ();
-         Move (name, "SIMPLE");
+         if (model.Ents.Count == 0) Move (name, "LATER");
       } catch (Exception e) {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");
          Console.ResetColor ();
-      }
-   }
-
-   static void ProcessAssembly (string name) {
-      try {
-         var file = $"W:\\STEP\\{name}.stp";
-         var sr = new STEPReader (file);
-         var model = sr.Load ();
-         Move (name, "GOOD");
-      } catch (Exception e) {
-         Console.WriteLine (e.Message);
-         Environment.Exit (-1);
       }
    }
 
@@ -58,7 +47,7 @@ class Program {
       var model = new STEPReader (file).Load ();
       var file0 = $"W:\\STEP\\CURL\\{name}.curl";
       var text1 = Encoding.UTF8.GetString (CurlWriter.SaveToByteArray (model));
-      if (!File.Exists (file0)) File.WriteAllText (file0, text1);
+      if (!File.Exists (file0)) { File.WriteAllText (file0, text1); Console.Write (" *NEW* "); }
       string text0 = File.ReadAllText (file0);
       if (text0 != text1) {
          string file1 = "c:\\etc\\test.curl";
@@ -190,5 +179,6 @@ class Program {
    static void Move (string name, string dir) {
       Directory.CreateDirectory ($"W:\\STEP\\{dir}");
       File.Move ($"W:\\STEP\\{name}.stp", $"W:\\STEP\\{dir}\\{name}.stp");
+      Console.Write ($" {name} -> {dir}");
    }
 }

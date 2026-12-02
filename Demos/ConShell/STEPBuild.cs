@@ -8,6 +8,10 @@ using static Nori.STEP.EKind;
 
 public partial class STEPReader {
    void Build () {
+      BuildTrivial ();
+
+      /*
+
       if (!BuildAssembly ()) {
          var span = ShapeRepr.AsSpan ();
          for (int i = 0; i < span.Length; i++) {
@@ -39,6 +43,8 @@ public partial class STEPReader {
          }
       } 
       mModel.CleanupBlocks ();
+      */
+
       Simplify ();
    }
 
@@ -48,6 +54,28 @@ public partial class STEPReader {
             if (nurb.TrySimplify (out var ent)) 
                mModel.Ents[i] = ent;
       }
+   }
+
+   // This builds the trivial cases where there is only one manifold
+   bool BuildTrivial () {
+      // There should be one manifold (single b-rep)
+      if (Manifold.Count != 1) return false;
+      // There should be a unique CONTEXT from which we can obtain the model scale
+      int nContext = ShapeRepr.FirstOrDefault (a => a.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION).Context;
+      if (nContext == 0) return false;
+      // There should be a single PRODUCT, or if there are multiple, there should be
+      // a unique name
+      var names = Product.Select (a => a.Name).Distinct ().ToList ();
+      if (names.Count != 1) {
+         Console.Write ($"  {names.ToCSV ()}");
+         return false;
+      }
+
+      // All these conditions are satisfied, we can make the model
+      DoShell (Manifold[0], nContext);
+      mModel.Ents.AddRange (mEnts);
+      if (!names[0].IsBlank ()) mModel.SetProp ("NAME", names[0]);
+      return true;
    }
 
    Block3 DoAdvancedBRep (string name, int brep) {
