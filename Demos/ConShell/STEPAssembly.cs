@@ -4,7 +4,17 @@ using static Nori.STEP.EKind;
 namespace Nori;
 
 public partial class STEPReader {
+   // This procesess the NEXT_ASSEMBLY_USAGE_OCCURRENCE records that define parent-child
+   // relationships
+   void ProcessNAUOs () {
+      if (NAUOs.Count != 0 || Manifold.Count != 1)
+         throw new Exception ("Assembly");
+   }
+
    public bool BuildAssembly () {
+      ProcessNAUOs ();
+      return true;
+
       // First, we create all the Nodes (assembly / part) and the Links (insert of a part
       // into an assembly)
       foreach (var sd in ShapeDefn) {
@@ -25,13 +35,15 @@ public partial class STEPReader {
          parent.IsLeaf = false; child.IsRoot = false;
          parent.Children.Add (link); 
       }
+      PrintAssembly ();
 
       // Next, we load the actual geometry for each of the leaf nodes, and for the 
       // others, we just create a place-holder Block that we will later populate with Inserts
       foreach (var node in Nodes.Values) {
          if (node.IsLeaf) {
-            int nBRep = GetBRep (node.ShapeRep); Check (nBRep > 0, 29);
-            node.Block = DoAdvancedBRep (node.Name, nBRep);
+            Block3? block = GetBlock3 (node.Name, node.ShapeRep);
+            if (block == null) GetBlock3 (node.Name, node.ShapeRep); // REMOVETHIS
+            node.Block = block!;
          } else 
             node.Block = new (node.Name, CoordSystem.World, []);
       }
@@ -73,16 +85,32 @@ public partial class STEPReader {
       return true; 
    }
 
-   int GetBRep (int n) {
-      switch (Data[n].Kind) {
-         case ADVANCED_BREP_SHAPE_REPRESENTATION: return n;
+   Block3? GetBlock3 (string name, int n) {
+      var tup1 = Data[n];
+      switch (tup1.Kind) {
+         case ADVANCED_BREP_SHAPE_REPRESENTATION:
+            return DoAdvancedBRep (name, n);
+         case SHAPE_REPRESENTATION:
+            ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[tup1.Index];
+            CoordSystem cs = CoordSystem.World; int brep = 0;
+            foreach (var a in sr.Items) {
+               var tup2 = Data[a];
+               Console.WriteLine ($" #,{a} {Data[a].Kind}");
+               switch (tup2.Kind) {
+                  case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (a); break;
+                  case MANIFOLD_SOLID_BREP: brep = a; break;
+               }
+            }
+            Check (brep > 0, 29);
+            DoShell (Manifold[Data[brep].Index], sr.Context);
+            Block3 block = new (name, cs, mEnts); mEnts.Clear ();
+            return block;
       }
       if (ShapeReprRel.TryGetValue (n, out var list)) {
-         foreach (var n2 in list) {
-            int n3 = GetBRep (n2); if (n3 != 0) return n3;
-         }
+         foreach (var n2 in list) 
+            if (GetBlock3 (name, n2) is { } block) return block;
       }
-      return 0; 
+      return null;
    }
 
    public bool IsSimplePart () {
@@ -134,40 +162,6 @@ public partial class STEPReader {
          default: throw new BadCaseException (tup.Kind);
       }
    }
-
-   /*
-   void LoadPartShape (int idPart, int idShape) {
-      if (Data[idPart].Kind == PROPERTY_DEFINITION) { idPart = Int[Data[idPart].Index]; return; }
-      if (Data[idPart].Kind == SHAPE_ASPECT) idPart = Int[Data[idPart].Index];
-      int idProdDef = Int[GetIndex (idPart, PRODUCT_DEFINITION_SHAPE)];
-      int idProdDefFormation = Int[GetIndex (idProdDef, PRODUCT_DEFINITION, PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS)];
-      int idProduct = Int[GetIndex (idProdDefFormation, PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE, PRODUCT_DEFINITION_FORMATION)];
-      ref readonly Product prod = ref Product.AsSpan ()[GetIndex (idProduct, PRODUCT)];
-
-      var tup = Data[idShape];
-      ref readonly ShapeRepr shape = ref ShapeRepr.AsSpan ()[Data[idShape].Index];
-      switch (tup.Kind) {
-         case ADVANCED_BREP_SHAPE_REPRESENTATION or MANIFOLD_SURFACE_SHAPE_REPRESENTATION
-         or GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION or GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION:
-            int xfmZero = -1;
-            foreach (var n in shape.Items) if (Data[n].Kind == AXIS2_PLACEMENT_3D) xfmZero = n;
-            var ps = new Node (prod.Name, idProdDef, idShape, xfmZero, []); 
-            Nodes.Add (idShape, ps);
-            break;
-         case SHAPE_REPRESENTATION:
-            if (shape.Items.Length == 1 && Data[shape.Items[0]].Kind == MANIFOLD_SOLID_BREP) {
-               var ps2 = new Node (prod.Name, idProdDef, idShape, -1, shape.Items); 
-               Nodes.Add (idShape, ps2);
-            } else {
-               var ash = new Node (prod.Name, idProdDef, idShape, -1, shape.Items); 
-               Nodes.Add (idShape, ash);
-            }
-            break;
-         default:
-            throw new BadCaseException (tup.Kind);
-      }
-   }
-   */
 
    class Node (string name, EKind kind, int defn, int shapeRep, int[] items) {
       public readonly string Name = name;

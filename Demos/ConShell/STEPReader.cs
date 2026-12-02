@@ -126,13 +126,12 @@ public partial class STEPReader {
          case ITEM_DEFINED_TRANSFORMATION or SHAPE_REPRESENTATION_RELATIONSHIP:
             RString (); int a = RRef (), b = RRef (); 
             slot = Add (TwoRef, new (a, b));
-            if (kind == SHAPE_REPRESENTATION_RELATIONSHIP) {
-               if (!ShapeReprRel.TryGetValue (a, out var list)) ShapeReprRel.Add (a, list = []);
-               list.Add (b);
-            }
+            if (kind == SHAPE_REPRESENTATION_RELATIONSHIP) AddShapeRepRel (a, b); 
             break;
          case LINE: slot = Add (Line, new (RRef (), RRef ())); break;
-         case NEXT_ASSEMBLY_USAGE_OCCURRENCE: RString (); RString (); slot = Add (TwoRef, new (RRef (), RRef ())); break;
+         case NEXT_ASSEMBLY_USAGE_OCCURRENCE: 
+            RString (); RString (); slot = Add (NAUOs, new (RRef (), RRef ())); 
+            break;
          case OFFSET_SURFACE: slot = Add (OffsetSurf, new (RRef (), RDouble ())); break;
          case ORIENTED_EDGE:
             mR.Match ('*').Match (',').Match ('*').Match (',');
@@ -166,6 +165,12 @@ public partial class STEPReader {
          default: throw new BadCaseException ($"Unhandled entity: #{id} = {kind}");
       }
       Data[id] = (kind, slot);
+   }
+
+   // Adds a shape-representation relationship between A and B
+   void AddShapeRepRel (int a, int b) {
+      if (!ShapeReprRel.TryGetValue (a, out var list)) ShapeReprRel.Add (a, list = []);
+      list.Add (b);
    }
 
    // Returns an enumeration of the form ".UNSPECIFIED."
@@ -319,6 +324,7 @@ public partial class STEPReader {
    List<Line> Line = [];
    List<int> Manifold = [];
    List<TwoRef> TwoRef = [];
+   List<TwoRef> NAUOs = [];   // NEXT_ASSEMBLY_USAGE_OCCURRENCE
    List<BSplineCurve> SplineCurve = [];
    List<BSplineSurface> SplineSurface = [];
    List<OEdge> OEdge = [];

@@ -33,10 +33,10 @@ class Program {
       var sr = new STEPReader (file);
       try {
          var model = sr.Load ();
-         Move (name, "GOOD");
+         Move (name, "SIMPLE");
       } catch (Exception e) {
          Console.ForegroundColor = ConsoleColor.Yellow;
-         Console.Write ($" {e}");
+         Console.Write ($" {e.Message}");
          Console.ResetColor ();
       }
    }
