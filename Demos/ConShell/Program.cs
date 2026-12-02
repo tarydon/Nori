@@ -22,8 +22,8 @@ class Program {
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
          Console.Write ($"{i + 1}. {name} ");
-         // LoadAndCrash (name);
-         RegressionTest (name);
+         LoadAndCrash (name);
+         // RegressionTest (name);
          Console.WriteLine ();
       }
    }
@@ -34,7 +34,6 @@ class Program {
       var sr = new STEPReader (file);
       try {
          var model = sr.Load ();
-         if (model.Ents.Count == 0) Move (name, "LATER");
       } catch (Exception e) {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");
@@ -53,7 +52,7 @@ class Program {
          string file1 = "c:\\etc\\test.curl";
          File.WriteAllText (file1, text1);
          Process.Start ("winmergeu.exe", $"{file0} {file1}").WaitForExit ();
-      }
+      } 
    }
 
    // Tries to load an assembly part

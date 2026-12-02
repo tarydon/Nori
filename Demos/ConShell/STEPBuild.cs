@@ -60,21 +60,26 @@ public partial class STEPReader {
    bool BuildTrivial () {
       // There should be one manifold (single b-rep)
       if (Manifold.Count != 1) return false;
+
       // There should be a unique CONTEXT from which we can obtain the model scale
       int nContext = ShapeRepr.FirstOrDefault (a => a.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION).Context;
       if (nContext == 0) return false;
-      // There should be a single PRODUCT, or if there are multiple, there should be
-      // a unique name
+
+      // Let's try to figure out a reasonable name. If there is only one PRODUCT, this is trivial.
+      // But if we have ASSEMBLY('CAMEL')->PART('LION'), then should we name the model CAMEL or LION?
+      // It's an arbitrary decision, so we just break the tie by picking the shorter name of the two.
+      // Before that, we remove some common suffixes / prefixes from the names list to narrow down our
+      // choices. 
       var names = Product.Select (a => a.Name).Distinct ().ToList ();
-      if (names.Count != 1) {
-         Console.Write ($"  {names.ToCSV ()}");
-         return false;
-      }
+      if (names.Count > 1) names.RemoveIf (a => a.EndsWith (" GEOMETRY", StringComparison.OrdinalIgnoreCase));
+      if (names.Count > 1) names.RemoveIf (a => a.EndsWith ("_ASM", StringComparison.OrdinalIgnoreCase));
+      if (names.Count > 1) names.RemoveIf (a => a.EqIC ("ROOT"));
+      string name = names.MinBy (a => a.Length)!;
 
       // All these conditions are satisfied, we can make the model
       DoShell (Manifold[0], nContext);
       mModel.Ents.AddRange (mEnts);
-      if (!names[0].IsBlank ()) mModel.SetProp ("NAME", names[0]);
+      if (!name.IsBlank ()) mModel.SetProp ("NAME", name);
       return true;
    }
 
