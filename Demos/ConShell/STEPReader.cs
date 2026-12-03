@@ -29,6 +29,7 @@ public partial class STEPReader {
    public Model3 Load () {
       Parse ();
       Build ();
+      Simplify ();
       return mModel;
    }
 

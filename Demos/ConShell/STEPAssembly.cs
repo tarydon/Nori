@@ -4,15 +4,20 @@ using static Nori.STEP.EKind;
 namespace Nori;
 
 public partial class STEPReader {
-   // This procesess the NEXT_ASSEMBLY_USAGE_OCCURRENCE records that define parent-child
-   // relationships
-   void ProcessNAUOs () {
-      if (NAUOs.Count != 0 || Manifold.Count != 1)
-         throw new Exception ("Assembly");
+   void LoadNodes () {
+      var span = ShapeDefn.AsSpan ();
+      for (int i = 0; i < span.Length; i++) {
+         ref readonly ShapeDefn shape = ref span[i];
+         if (shape.Kind != SHAPE_DEFINITION_REPRESENTATION) continue;
+         if (span.Length == 1 && Product.Count == 1) {
+            var shapeReps = ShapeRepr.Where (a => a.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION).ToList ();
+            Console.Write ($" {shapeReps.Count} ");
+         }
+      }
    }
 
    public bool BuildAssembly () {
-      ProcessNAUOs ();
+      LoadNodes ();
       return true;
 
       // First, we create all the Nodes (assembly / part) and the Links (insert of a part

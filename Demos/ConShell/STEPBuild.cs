@@ -8,44 +8,9 @@ using static Nori.STEP.EKind;
 
 public partial class STEPReader {
    void Build () {
-      BuildTrivial ();
-
-      /*
-
-      if (!BuildAssembly ()) {
-         var span = ShapeRepr.AsSpan ();
-         for (int i = 0; i < span.Length; i++) {
-            ref readonly ShapeRepr sr = ref span[i];
-            if (sr.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION) {
-               bool done = false;
-               foreach (var n in sr.Items) {
-                  var (kind, index) = Data[n];
-                  switch (kind) {
-                     case MANIFOLD_SOLID_BREP:
-                        DoShell (Manifold[index], sr.Context); done = true;
-                        break;
-                     case BREP_WITH_VOIDS:
-                        var voids = BRepVoids[index];
-                        DoShell (voids.Outer, sr.Context);
-                        foreach (var k in voids.Inner) DoShell (k, sr.Context);
-                        done = true;
-                        break;
-                  }
-                  if (mEnts.Count > 0) {
-                     Block3 block = new (index.ToString (), CoordSystem.World, mEnts);
-                     mModel.Add (block);
-                     mModel.Ents.Add (new E3Insert (index, block, Matrix3.Identity));
-                     mEnts.Clear ();
-                  }
-               }
-               Check (done, 3);
-            }
-         }
-      } 
-      mModel.CleanupBlocks ();
-      */
-
-      Simplify ();
+      if (BuildTrivial ()) return;
+      if (BuildTrivial2 ()) return;
+      BuildAssembly ();
    }
 
    void Simplify () {
@@ -56,14 +21,15 @@ public partial class STEPReader {
       }
    }
 
-   // This builds the trivial cases where there is only one manifold
+   // This builds the trivial cases where there is 1 manifold, 
    bool BuildTrivial () {
       // There should be one manifold (single b-rep)
       if (Manifold.Count != 1) return false;
 
       // There should be a unique CONTEXT from which we can obtain the model scale
-      int nContext = ShapeRepr.FirstOrDefault (a => a.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION).Context;
-      if (nContext == 0) return false;
+      var shapeReps = ShapeRepr.Where (a => a.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION).ToList ();
+      if (shapeReps.Count != 1) return false;
+      int nContext = shapeReps[0].Context;
 
       // Let's try to figure out a reasonable name. If there is only one PRODUCT, this is trivial.
       // But if we have ASSEMBLY('CAMEL')->PART('LION'), then should we name the model CAMEL or LION?
@@ -78,7 +44,31 @@ public partial class STEPReader {
 
       // All these conditions are satisfied, we can make the model
       DoShell (Manifold[0], nContext);
-      mModel.Ents.AddRange (mEnts);
+      mModel.Ents.AddRange (mEnts); mEnts.Clear ();
+      if (!name.IsBlank ()) mModel.SetProp ("NAME", name);
+      return true;
+   }
+
+   bool BuildTrivial2 () {
+      // TBD
+      var shapeReps = ShapeRepr.Where (a => a.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION).ToList ();
+      if (shapeReps.Count != 1) return false;
+      int nContext = shapeReps[0].Context;
+
+      // Let's try to figure out a reasonable name. If there is only one PRODUCT, this is trivial.
+      // But if we have ASSEMBLY('CAMEL')->PART('LION'), then should we name the model CAMEL or LION?
+      // It's an arbitrary decision, so we just break the tie by picking the shorter name of the two.
+      // Before that, we remove some common suffixes / prefixes from the names list to narrow down our
+      // choices. 
+      var names = Product.Select (a => a.Name).Distinct ().ToList ();
+      if (names.Count > 1) names.RemoveIf (a => a.EndsWith (" GEOMETRY", StringComparison.OrdinalIgnoreCase));
+      if (names.Count > 1) names.RemoveIf (a => a.EndsWith ("_ASM", StringComparison.OrdinalIgnoreCase));
+      if (names.Count > 1) names.RemoveIf (a => a.EqIC ("ROOT"));
+      string name = names.MinBy (a => a.Length)!;
+
+      // All these conditions are satisfied, we can make the model
+      var block = DoAdvancedBRep (name, shapeReps[0].Id);
+      mModel.Ents.AddRange (block.Ents);
       if (!name.IsBlank ()) mModel.SetProp ("NAME", name);
       return true;
    }
@@ -107,7 +97,7 @@ public partial class STEPReader {
 
    void DoShell (int nShell, int nContext) {
       // First, try to get the units from the CONTEXT
-      mEnts.Clear ();
+      int start = mEnts.Count;
       (mScale, mAngScale, mFudge) = ParseContext (nContext);
       mFudge = Math.Max (mFudge * 1.01, 0.01);
 
@@ -120,7 +110,7 @@ public partial class STEPReader {
       }
       if (mScale != 1) {
          var xfm = Matrix3.Scaling (mScale);
-         for (int i = 0; i < mEnts.Count; i++) mEnts[i] *= xfm;
+         for (int i = start; i < mEnts.Count; i++) mEnts[i] *= xfm;
       }
    }
    List<Ent3> mEnts = [];
