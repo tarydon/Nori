@@ -30,6 +30,7 @@ public partial class STEPReader {
       Parse ();
       Build ();
       Simplify ();
+      mModel.FromSTEP = true;
       return mModel;
    }
 

@@ -52,7 +52,8 @@ class Program {
          string file1 = "c:\\etc\\test.curl";
          File.WriteAllText (file1, text1);
          Process.Start ("winmergeu.exe", $"{file0} {file1}").WaitForExit ();
-      } 
+      } else
+         Move (name, "PERFECT");
    }
 
    // Tries to load an assembly part

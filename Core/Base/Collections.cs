@@ -25,9 +25,7 @@ public class AList<T> : IReadOnlyList<T>, IList<T>, IAList {
    /// <summary>Add an item to the list, fires the 'Added' notification after adding</summary>
    public void Add (T item) { mList.Add (item); Fire (ListChange.E.Added, mList.Count - 1); }
 
-   /// <summary>
-   /// Adds a set of items into the AList
-   /// </summary>
+   /// <summary>Adds a set of items into the AList</summary>
    public void AddRange (IEnumerable<T> items) => items.ForEach (Add);
 
    /// <summary>Clear the list, fires the 'Clearing' notification before clearing</summary>

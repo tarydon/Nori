@@ -9,7 +9,6 @@ using static Nori.STEP.EKind;
 public partial class STEPReader {
    void Build () {
       if (BuildTrivial ()) return;
-      if (BuildTrivial2 ()) return;
       BuildAssembly ();
    }
 
@@ -21,12 +20,9 @@ public partial class STEPReader {
       }
    }
 
-   // This builds the trivial cases where there is 1 manifold, 
+   // This builds the trivial case where there is only one ADVANCED_BREP_SHAPE_REPRESENTATION. 
    bool BuildTrivial () {
-      // There should be one manifold (single b-rep)
-      if (Manifold.Count != 1) return false;
-
-      // There should be a unique CONTEXT from which we can obtain the model scale
+      // From this ABSR, we can get the context that provides us the units to use for this model
       var shapeReps = ShapeRepr.Where (a => a.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION).ToList ();
       if (shapeReps.Count != 1) return false;
       int nContext = shapeReps[0].Context;
@@ -42,34 +38,15 @@ public partial class STEPReader {
       if (names.Count > 1) names.RemoveIf (a => a.EqIC ("ROOT"));
       string name = names.MinBy (a => a.Length)!;
 
-      // All these conditions are satisfied, we can make the model
-      DoShell (Manifold[0], nContext);
-      mModel.Ents.AddRange (mEnts); mEnts.Clear ();
-      if (!name.IsBlank ()) mModel.SetProp ("NAME", name);
-      return true;
-   }
-
-   bool BuildTrivial2 () {
-      // TBD
-      var shapeReps = ShapeRepr.Where (a => a.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION).ToList ();
-      if (shapeReps.Count != 1) return false;
-      int nContext = shapeReps[0].Context;
-
-      // Let's try to figure out a reasonable name. If there is only one PRODUCT, this is trivial.
-      // But if we have ASSEMBLY('CAMEL')->PART('LION'), then should we name the model CAMEL or LION?
-      // It's an arbitrary decision, so we just break the tie by picking the shorter name of the two.
-      // Before that, we remove some common suffixes / prefixes from the names list to narrow down our
-      // choices. 
-      var names = Product.Select (a => a.Name).Distinct ().ToList ();
-      if (names.Count > 1) names.RemoveIf (a => a.EndsWith (" GEOMETRY", StringComparison.OrdinalIgnoreCase));
-      if (names.Count > 1) names.RemoveIf (a => a.EndsWith ("_ASM", StringComparison.OrdinalIgnoreCase));
-      if (names.Count > 1) names.RemoveIf (a => a.EqIC ("ROOT"));
-      string name = names.MinBy (a => a.Length)!;
-
-      // All these conditions are satisfied, we can make the model
+      // All these conditions are satisfied, we can make the model. Note that the ABSR may contain
+      // multiple manifolds (all of whose entities are added into the model), and may also contain
+      // an 'insertion coordinate system' which we ignore for now, since this is not being inserted
+      // into any outer assembly. If the model does contain multiple manifolds, we set up the 
+      // MultiBody flag for the model.
       var block = DoAdvancedBRep (name, shapeReps[0].Id);
       mModel.Ents.AddRange (block.Ents);
       if (!name.IsBlank ()) mModel.SetProp ("NAME", name);
+      if (mMultiBody) mModel.IsMultiBody = true;
       return true;
    }
 
@@ -112,9 +89,11 @@ public partial class STEPReader {
          var xfm = Matrix3.Scaling (mScale);
          for (int i = start; i < mEnts.Count; i++) mEnts[i] *= xfm;
       }
+      if (start > 0 && mEnts.Count > start) mMultiBody = true;
    }
    List<Ent3> mEnts = [];
    double mScale = 1, mAngScale = 1, mFudge = 0.01;
+   bool mMultiBody;
 
    public static int OnlyThisFace;
 

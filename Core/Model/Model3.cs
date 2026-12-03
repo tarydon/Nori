@@ -25,9 +25,13 @@ public class Model3 {
    public AList<Ent3> Ents => mEnts;
    readonly AList<Ent3> mEnts = [];
 
-   /// <summary>
-   /// The set of named properties for this Model3
-   /// </summary>
+   /// <summary>Was this imported from a STEP file</summary>
+   public bool FromSTEP { get => Get (EFlags.FromSTEP); set => Set (EFlags.FromSTEP, value); }
+
+   /// <summary>Is this a multi-body model (set of surfaces forms more than 1 disjoint islands)</summary>
+   public bool IsMultiBody { get => Get (EFlags.MultiBody); set => Set (EFlags.MultiBody, value); }
+
+   /// <summary>The set of named properties for this Model3</summary>
    public IReadOnlyDictionary<string, string> Props => mProps ?? sNoProps;
    static readonly Dictionary<string, string> sNoProps = [];
    Dictionary<string, string>? mProps;
@@ -185,9 +189,7 @@ public class Model3 {
       return sets;
    }
 
-   /// <summary>
-   /// Sets or updates a particular property in the Props dictionary
-   /// </summary>
+   /// <summary>Sets or updates a particular property in the Props dictionary</summary>
    public void SetProp (string name, string value) 
       => (mProps ??= [])[name] = value;
 
@@ -195,7 +197,20 @@ public class Model3 {
    /// <summary>Returns a copy of the entire model transformed by the given matrix</summary>
    public static Model3 operator * (Model3 model, Matrix3 xfm) => new (model, xfm);
 
+   // Nested types -------------------------------------------------------------
+   [Flags]
+   public enum EFlags {
+      /// <summary>This is a multi-body model (contains several disjoint manifolds)</summary>
+      MultiBody = 1,
+      /// <summary>This was imported from a STEP file</summary>
+      FromSTEP = 2,
+   }
+   EFlags mFlags;
+
    // Implementation -----------------------------------------------------------
+   // Returns true if a flags bit is set
+   bool Get (EFlags bit) => (mFlags & bit) != 0;
+
    // Handles changes in the Ents list, and keeps the Bound up-to-date
    void OnEntsChanged (ListChange ch) {
       switch (ch.Action) {
@@ -217,6 +232,13 @@ public class Model3 {
    Model3 (Model3 src, Matrix3 xfm) {
       foreach (var ent in src.Ents) mEnts.Add (ent * xfm);
       mEnts.Subscribe (OnEntsChanged);
+   }
+
+   // Sets / resets a flag bit
+   bool Set (EFlags bit, bool value) {
+      var old = mFlags;
+      if (value) mFlags |= bit; else mFlags &= ~bit;
+      return mFlags != old;
    }
 }
 #endregion

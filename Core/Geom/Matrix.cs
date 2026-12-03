@@ -315,9 +315,7 @@ public class Matrix3 : IEQuable<Matrix3> {
    public CoordSystem ToCS ()
       => new (Point3.Zero * this, Vector3.XAxis * this, Vector3.YAxis * this);
 
-   /// <summary>
-   /// Extracts the quaternion of rotation from a matrix
-   /// </summary>
+   /// <summary>Extracts the quaternion of rotation from a matrix</summary>
    public Quaternion ToQuaternion () {
       double x, y, z, w;
       double trace = M11 + M22 + M33;

@@ -536,9 +536,7 @@ public class NurbsCurve3 : Curve3 {
    public override double GetT (Point3 pt) => (_unlofter ??= new CurveUnlofter (this)).GetT (pt);
    CurveUnlofter? _unlofter;
 
-   /// <summary>
-   /// Used to adjust the domain of a NurbsCurve (trimming)
-   /// </summary>
+   /// <summary>Used to adjust the domain of a NurbsCurve (trimming)</summary>
    public void SetDomain (Bound1D domain) => mDomain = domain;
 
    // Nested types -------------------------------------------------------------

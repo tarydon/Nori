@@ -46,7 +46,7 @@ Spline2
 SplineImp
   Nodes Knot
 Model3
-  Ents Bound Blocks Props
+  Ents Bound Blocks Props Flags
 Ent3
   Id Flags Color
 E3Surface
