@@ -21,6 +21,7 @@ class Program {
       Console.Title = $"Processing {names.Length} files";
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
+         // if (name != "S06418") continue; 
          Console.Write ($"{i + 1}. {name} ");
          LoadAndCrash (name);
          // RegressionTest (name);
@@ -38,6 +39,7 @@ class Program {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");
          Console.ResetColor ();
+         Environment.Exit (-1);
       }
    }
 

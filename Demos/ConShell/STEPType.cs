@@ -130,6 +130,10 @@ readonly struct Line (int rOrigin, int rVector) {
    public readonly int ROrigin = rOrigin, RVector = rVector;
 }
 
+readonly struct NAUO (int id, int parent, int child) {
+   public readonly int Id = id, Parent = parent, Child = child;
+}
+
 readonly struct OEdge (int nEdge, bool dir) {
    public readonly int Edge = nEdge;
    public readonly bool Reverse = !dir; 

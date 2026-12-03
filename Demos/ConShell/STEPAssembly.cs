@@ -4,22 +4,52 @@ using static Nori.STEP.EKind;
 namespace Nori;
 
 public partial class STEPReader {
+   // This creates Node records, one for each 'product' defined in the file. Each node 
+   // can contain some geometry, or sub-nodes (this is based on the underlying SHAPE_REPRESENTATION
+   // of that node). We build these Node records by tracing through the 
+   // SHAPE_DEFINITION_RREPRESENTATION (SDR) records in the STEP file. 
    void LoadNodes () {
-      var span = ShapeDefn.AsSpan ();
-      for (int i = 0; i < span.Length; i++) {
-         ref readonly ShapeDefn shape = ref span[i];
-         if (shape.Kind != SHAPE_DEFINITION_REPRESENTATION) continue;
-         if (span.Length == 1 && Product.Count == 1) {
-            var shapeReps = ShapeRepr.Where (a => a.Kind == ADVANCED_BREP_SHAPE_REPRESENTATION).ToList ();
-            Console.Write ($" {shapeReps.Count} ");
+      foreach (var sd in ShapeDefnRepr) {
+         // For each of the SDR (SHAPE_DEFINITION_REPRESENTATION) we fetch the corresponding Product record
+         int item1 = sd.Item1;
+         if (Data[item1].Kind != PRODUCT_DEFINITION_SHAPE) {
+            if (Data[item1].Kind == PROPERTY_DEFINITION) { item1 = Int[Data[item1].Index]; return; }
+            if (Data[item1].Kind == SHAPE_ASPECT) item1 = Int[Data[item1].Index];
+         }
+         int idProdDefnShape = item1;
+         int idProdDefn = Int[GetIndex (idProdDefnShape, PRODUCT_DEFINITION_SHAPE)];
+         int idProdDefnFormation = Int[GetIndex (idProdDefn, PRODUCT_DEFINITION, PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS)];
+         int idProduct = Int[GetIndex (idProdDefnFormation, PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE, PRODUCT_DEFINITION_FORMATION)];
+         ref readonly Product prod = ref Product.AsSpan ()[GetIndex (idProduct, PRODUCT)];
+
+         int idShape = sd.Item2;
+         var tup = Data[idShape];
+         switch (tup.Kind) {
+            case SHAPE_REPRESENTATION or ADVANCED_BREP_SHAPE_REPRESENTATION or MANIFOLD_SURFACE_SHAPE_REPRESENTATION:
+               ref readonly ShapeRepr shapeRepr = ref ShapeRepr.AsSpan ()[tup.Index];
+               Nodes.Add (idShape, new Node (prod.Name, tup.Kind, idProdDefn, idShape, shapeRepr.Items));
+               break;
+            default: throw new BadCaseException (tup.Kind);
          }
       }
+      Console.WriteLine ();
+      foreach (var node in Nodes.Values)
+         Console.WriteLine ($"  {node}");
+   }
+
+   // This creates links by following the NAUO (NEXT_ASSEMBLY_USAGE_OCCURRENCE) records
+   void LoadLinks () {
+      int a = NAUO.Count, b = CtxDepShapeRepr.Count;
+      if (a != b) throw new NotImplementedException (); 
+      Console.Write ($" {a} {b}");
    }
 
    public bool BuildAssembly () {
       LoadNodes ();
+      LoadLinks (); 
       return true;
 
+      /*
       // First, we create all the Nodes (assembly / part) and the Links (insert of a part
       // into an assembly)
       foreach (var sd in ShapeDefn) {
@@ -76,6 +106,7 @@ public partial class STEPReader {
             mModel.Ents.Add (new E3Insert (kvp.Key, node.Block, Matrix3.Identity));
       }
       return mModel.Ents.Count > 0;
+      */
    }
 
    // Handles the case where the STEP file is just a simple part.

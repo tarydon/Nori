@@ -108,9 +108,9 @@ public partial class STEPReader {
             or AXIS1_PLACEMENT or SURFACE_OF_REVOLUTION:
             slot = Add (TwoRef, new (RRef (), RRef ())); 
             break;
-         case CONTEXT_DEPENDENT_SHAPE_REPRESENTATION or SHAPE_DEFINITION_REPRESENTATION or MAPPED_ITEM:
-            slot = Add (ShapeDefn, new (id, kind, RRef (), RRef ()));
-            break;
+         case MAPPED_ITEM: slot = Add (MappedItem, new (RRef (), RRef ())); break;
+         case SHAPE_DEFINITION_REPRESENTATION: slot = Add (ShapeDefnRepr, new (RRef (), RRef ())); break;
+         case CONTEXT_DEPENDENT_SHAPE_REPRESENTATION: slot = Add (CtxDepShapeRepr, new (RRef (), RRef ())); break;
          case CYLINDRICAL_SURFACE: slot = Add (Cylinder, new (RRef (), RDouble ())); break;
          case DEGENERATE_TOROIDAL_SURFACE: slot = Add (Torus, new (RRef (), RDouble (), RDouble (), RBool ())); break;
          case DIRECTION: slot = Add (Vector3, RVector3 ()); break;
@@ -130,7 +130,7 @@ public partial class STEPReader {
             break;
          case LINE: slot = Add (Line, new (RRef (), RRef ())); break;
          case NEXT_ASSEMBLY_USAGE_OCCURRENCE: 
-            RString (); RString (); slot = Add (NAUOs, new (RRef (), RRef ())); 
+            RString (); RString (); slot = Add (NAUO, new (id, RRef (), RRef ())); 
             break;
          case OFFSET_SURFACE: slot = Add (OffsetSurf, new (RRef (), RDouble ())); break;
          case ORIENTED_EDGE:
@@ -143,10 +143,13 @@ public partial class STEPReader {
             break;
          case OVER_RIDING_STYLED_ITEM: slot = Add (StyleOverride, new (RRefs (), RRef (), RRef ())); break;
          case PRODUCT: slot = Add (Product, new (id, RString (), RString (), RRefs ())); break;
-         case PRODUCT_DEFINITION_SHAPE or PRODUCT_DEFINITION_FORMATION or PRODUCT_DEFINITION
-            or PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE or PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS
-            or SHAPE_ASPECT or PROPERTY_DEFINITION:
+         case PRODUCT_DEFINITION_FORMATION or PRODUCT_DEFINITION or PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE 
+         or PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS or SHAPE_ASPECT or PROPERTY_DEFINITION:
             RString (); slot = Add (Int, RRef ()); 
+            break;
+         case PRODUCT_DEFINITION_SHAPE:
+            RString (); int n = RRef (); slot = Add (Int, n);
+            PDSDict.Add (n, id);
             break;
          case QUASI_UNIFORM_CURVE: slot = Add (QuasiCurve, new (RInt (), RRefs ())); break;
          case QUASI_UNIFORM_SURFACE: slot = Add (QuasiSurface, new (RInt (), RInt (), RRefsList ())); break;
@@ -324,7 +327,7 @@ public partial class STEPReader {
    List<Line> Line = [];
    List<int> Manifold = [];
    List<TwoRef> TwoRef = [];
-   List<TwoRef> NAUOs = [];   // NEXT_ASSEMBLY_USAGE_OCCURRENCE
+   List<NAUO> NAUO = [];
    List<BSplineCurve> SplineCurve = [];
    List<BSplineSurface> SplineSurface = [];
    List<OEdge> OEdge = [];
@@ -334,8 +337,10 @@ public partial class STEPReader {
    List<Product> Product = [];
    List<QuasiCurve> QuasiCurve = [];
    List<QuasiSurface> QuasiSurface = [];
-   List<ShapeDefn> ShapeDefn = [];
+   List<TwoRef> CtxDepShapeRepr = [];
+   List<TwoRef> MappedItem = [];
    List<ShapeRepr> ShapeRepr = [];
+   List<TwoRef> ShapeDefnRepr = [];
    List<Sphere> Sphere = [];
    List<StyledItem> StyledItem = [];
    List<StyleOverride> StyleOverride = [];
@@ -345,10 +350,11 @@ public partial class STEPReader {
    List<Uncertainty> Uncertainty = [];
    List<Vector> Vector = [];
    List<Vector3> Vector3 = [];
+   Dictionary<int, int> PDSDict = [];  // Product definition shape inverse lookup
 
    (EKind Kind, int Index)[] Data = new (EKind, int)[128];
 
-   Dictionary<int, List<int>> ShapeReprRel = [];
+   Dictionary<int, List<int>> ShapeReprRel = [];   // REMOVETHIS
 
    // Private data -------------------------------------------------------------
    // This converts keywords like LINE, CIRCLE, PRODUCT etc to EType enumerations
