@@ -27,6 +27,8 @@
 28 | Different units for length and fudge
 29 | ADVANCED_BREP_SHAPE_REPRESENTATION not found
 30 | No NAUO, Multiple MANIFOLD
+31 | NAUO link not matching parent/child
+32 | Unable to get geometry for part
 
 100 | Not a PLANE
 101 | FACE.Dir == false

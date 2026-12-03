@@ -13,7 +13,7 @@ public partial class STEPReader {
          // For each of the SDR (SHAPE_DEFINITION_REPRESENTATION) we fetch the corresponding Product record
          int item1 = sd.Item1;
          if (Data[item1].Kind != PRODUCT_DEFINITION_SHAPE) {
-            if (Data[item1].Kind == PROPERTY_DEFINITION) { item1 = Int[Data[item1].Index]; return; }
+            if (Data[item1].Kind == PROPERTY_DEFINITION) { item1 = Int[Data[item1].Index]; }
             if (Data[item1].Kind == SHAPE_ASPECT) item1 = Int[Data[item1].Index];
          }
          int idProdDefnShape = item1;
@@ -32,33 +32,49 @@ public partial class STEPReader {
             default: throw new BadCaseException (tup.Kind);
          }
       }
-      Console.WriteLine ();
-      foreach (var node in Nodes.Values)
-         Console.WriteLine ($"  {node}");
    }
 
-   // This creates links by following the NAUO (NEXT_ASSEMBLY_USAGE_OCCURRENCE) records
-   void LoadLinks () {
+   // This creates links by starting from CDSR (CONTEXT_DEPENDENT_SHAPE_REPRESENTATION) records
+   // down to NAUO (NEXT_ASSEMBLY_USAGE_OCCURRENCE)
+   bool LoadLinksFromCDSR () {
       int a = NAUO.Count, b = CtxDepShapeRepr.Count;
-      if (a != b) throw new NotImplementedException (); 
-      Console.Write ($" {a} {b}");
+      if (a == 0 || a != b) return false;
+      foreach (var cdsr in CtxDepShapeRepr) {
+         // First, fetch the transform linking the two items
+         var span = GetCompoundBytes (cdsr.Item1);
+         Check (Seek (span, "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION"u8), 25);
+         mR.Match ('('); int itemXfm = RRef ();
+         TwoRef xfmRefs = TwoRef[GetIndex (itemXfm, ITEM_DEFINED_TRANSFORMATION)];
+         int idChildXfm = xfmRefs.Item1, idParentXfm = xfmRefs.Item2;
+
+         // Then, figure out the parent and the child
+         Check (Seek (span, "REPRESENTATION_RELATIONSHIP"u8), 26);
+         mR.Match ('('); RString (); RString ();
+         int idChild = RRef (), idParent = RRef ();
+
+         // It's possible the parent and child we have assumed are revsersed, so follow
+         // down into the NAUO to figure out
+         int idN = Int[GetIndex (cdsr.Item2, PRODUCT_DEFINITION_SHAPE)];
+         NAUO nauo = NAUO[GetIndex (idN, NEXT_ASSEMBLY_USAGE_OCCURRENCE)];
+         Node n0 = Nodes[idChild], n1 = Nodes[idParent];
+         if (n0.Definition == nauo.Parent && n1.Definition == nauo.Child) {
+            // If the sense is reversed, swap our meanings of parent/child and
+            // also the corresponding transforms
+            (idChild, idChildXfm, idParent, idParentXfm) = (idParent, idParentXfm, idChild, idChildXfm);
+            // TODO: check this case
+         } else {
+            Check (n0.Definition == nauo.Child && n1.Definition == nauo.Parent, 31);
+         }
+
+         // We have now enough information to create the link
+         Links.Add (new Link (cdsr.Item1, idParent, idChild, idParentXfm, idChildXfm));
+      }
+      return true;
    }
 
    public bool BuildAssembly () {
       LoadNodes ();
-      LoadLinks (); 
-      return true;
-
-      /*
-      // First, we create all the Nodes (assembly / part) and the Links (insert of a part
-      // into an assembly)
-      foreach (var sd in ShapeDefn) {
-         switch (sd.Kind) {
-            case SHAPE_DEFINITION_REPRESENTATION: LoadNode (sd.Target, sd.Shape); break;
-            case CONTEXT_DEPENDENT_SHAPE_REPRESENTATION: LoadLink (sd.Target); break;
-            default: throw new BadCaseException (sd.Kind);
-         }
-      }
+      LoadLinksFromCDSR (); 
 
       // After this, we have a set of Nodes, and a set of Links connecting these nodes together.
       // We'll do some book-keeping here to add each child to Children list maintained by the parent,
@@ -68,20 +84,25 @@ public partial class STEPReader {
       foreach (var link in Links) {
          Node parent = Nodes[link.Parent], child = Nodes[link.Child];
          parent.IsLeaf = false; child.IsRoot = false;
-         parent.Children.Add (link); 
+         parent.Children.Add (link);
       }
-      PrintAssembly ();
 
       // Next, we load the actual geometry for each of the leaf nodes, and for the 
       // others, we just create a place-holder Block that we will later populate with Inserts
       foreach (var node in Nodes.Values) {
          if (node.IsLeaf) {
             Block3? block = GetBlock3 (node.Name, node.ShapeRep);
-            if (block == null) GetBlock3 (node.Name, node.ShapeRep); // REMOVETHIS
+            Check (block != null, 32);
             node.Block = block!;
-         } else 
+         } else
             node.Block = new (node.Name, CoordSystem.World, []);
       }
+
+      Console.WriteLine ();
+      PrintAssembly ();
+      return true;
+
+      /*
 
       // Let's handle the common case where the STEP file is a simple part, not an
       // assembly
@@ -137,10 +158,13 @@ public partial class STEPReader {
                   case MANIFOLD_SOLID_BREP: brep = a; break;
                }
             }
-            Check (brep > 0, 29);
-            DoShell (Manifold[Data[brep].Index], sr.Context);
-            Block3 block = new (name, cs, mEnts); mEnts.Clear ();
-            return block;
+            if (brep > 0) {
+               DoShell (Manifold[Data[brep].Index], sr.Context);
+               Block3 block = new (name, cs, mEnts); mEnts.Clear ();
+               return block;
+            }
+            break;
+         default: throw new BadCaseException (tup1.Kind);
       }
       if (ShapeReprRel.TryGetValue (n, out var list)) {
          foreach (var n2 in list) 

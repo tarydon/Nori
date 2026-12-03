@@ -143,13 +143,10 @@ public partial class STEPReader {
             break;
          case OVER_RIDING_STYLED_ITEM: slot = Add (StyleOverride, new (RRefs (), RRef (), RRef ())); break;
          case PRODUCT: slot = Add (Product, new (id, RString (), RString (), RRefs ())); break;
-         case PRODUCT_DEFINITION_FORMATION or PRODUCT_DEFINITION or PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE 
-         or PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS or SHAPE_ASPECT or PROPERTY_DEFINITION:
+         case PRODUCT_DEFINITION_FORMATION or PRODUCT_DEFINITION or PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE
+         or PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS or SHAPE_ASPECT or PROPERTY_DEFINITION
+         or PRODUCT_DEFINITION_SHAPE:
             RString (); slot = Add (Int, RRef ()); 
-            break;
-         case PRODUCT_DEFINITION_SHAPE:
-            RString (); int n = RRef (); slot = Add (Int, n);
-            PDSDict.Add (n, id);
             break;
          case QUASI_UNIFORM_CURVE: slot = Add (QuasiCurve, new (RInt (), RRefs ())); break;
          case QUASI_UNIFORM_SURFACE: slot = Add (QuasiSurface, new (RInt (), RInt (), RRefsList ())); break;
@@ -350,7 +347,6 @@ public partial class STEPReader {
    List<Uncertainty> Uncertainty = [];
    List<Vector> Vector = [];
    List<Vector3> Vector3 = [];
-   Dictionary<int, int> PDSDict = [];  // Product definition shape inverse lookup
 
    (EKind Kind, int Index)[] Data = new (EKind, int)[128];
 
