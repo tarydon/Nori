@@ -92,21 +92,15 @@ public partial class STEPReader {
       foreach (var node in Nodes.Values) {
          if (node.IsLeaf) {
             Block3? block = GetBlock3 (node.Name, node.ShapeRep);
-            if (block == null) GetBlock3 (node.Name, node.ShapeRep); // REMOVETHIS
             Check (block != null, 32);
             node.Block = block!;
-         } else
-            node.Block = new (node.Name, CoordSystem.World, []);
+         } else {
+            node.Block = GetBlock3 (node.Name, node.ShapeRep) ??
+               new (node.Name, CoordSystem.World, []);
+         }
       }
 
-      return true;
-
-      /*
-
-      // Let's handle the common case where the STEP file is a simple part, not an
-      // assembly
-      if (BuildSimplePart ()) return true;
-
+      // Now, create the inserts of each of the children into the paren nodes
       // Then, create the inserts of each of the children into the parent node
       foreach (var node in Nodes.Values) {
          mModel.Add (node.Block);
@@ -125,8 +119,14 @@ public partial class STEPReader {
          if (node.IsRoot) 
             mModel.Ents.Add (new E3Insert (kvp.Key, node.Block, Matrix3.Identity));
       }
-      return mModel.Ents.Count > 0;
-      */
+
+      foreach (var block in mModel.Blocks) {
+         Color4 color = Color4.RandomLight;
+         foreach (var ent in block.Ents)
+            ent.Color = color;
+      }
+
+      return mModel.Ents.Count > 0; 
    }
 
    // Handles the case where the STEP file is just a simple part.
@@ -158,11 +158,12 @@ public partial class STEPReader {
             }
             if (brep > 0) {
                DoShell (Manifold[Data[brep].Index], sr.Context);
-               Block3 block = new (name, cs, mEnts); mEnts.Clear ();
+               var block = new Block3 (name, cs, mEnts); mEnts.Clear ();
+               mBlockScale[block] = mScale;
                return block;
             }
             if (sr.Items.Length == 1)
-               if (Data[sr.Items[0]].Kind is TRIMMED_CURVE or COMPOSITE_CURVE or CARTESIAN_POINT or AXIS2_PLACEMENT_3D)
+               if (Data[sr.Items[0]].Kind is TRIMMED_CURVE or COMPOSITE_CURVE or CARTESIAN_POINT)
                   return Block3.Empty;
             break;
          case MANIFOLD_SURFACE_SHAPE_REPRESENTATION:
@@ -239,6 +240,7 @@ public partial class STEPReader {
       public override string ToString () {
          string type = IsLeaf ? "PART" : "ASSEMBLY";
          string s = $"{type} '{Name}' ShapeRep={ShapeRep} Defn={Definition} Items={Items.ToCSV ()}";
+         if (IsLeaf) s += $" Ents={Block.Ents.Count}";
          return s;
       }
    }

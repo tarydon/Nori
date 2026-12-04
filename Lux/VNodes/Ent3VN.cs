@@ -73,6 +73,7 @@ public class E3SurfaceVN (E3Surface mSurface) : Ent3VN (mSurface) {
          (false, true) => EShadeMode.PhongNoStencil,
          _ => EShadeMode.Phong,
       };
+      //mode = EShadeMode.PhongNoStencil; // REMOVETHIS
       Lux.Mesh (mSurface.Mesh, mode);
 
    }

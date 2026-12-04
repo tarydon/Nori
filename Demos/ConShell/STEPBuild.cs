@@ -64,7 +64,8 @@ public partial class STEPReader {
             default: throw new BadCaseException (kind);
          }
       }
-      Block3 block = new (name, cs, mEnts); mEnts.Clear ();
+      var block = new Block3 (name, cs, mEnts); mEnts.Clear ();
+      mBlockScale.Add (block, mScale);
       return block; 
    }
 
@@ -86,9 +87,11 @@ public partial class STEPReader {
             default: throw new BadCaseException (kind);
          }
       }
-      Block3 block = new (name, cs, mEnts); mEnts.Clear ();
+      var block = new Block3 (name, cs, mEnts); mEnts.Clear ();
+      mBlockScale.Add (block, mScale);
       return block;
    }
+   Dictionary<Block3, double> mBlockScale = [];
 
    void DoShell (int nShell, int nContext) {
       // First, try to get the units from the CONTEXT

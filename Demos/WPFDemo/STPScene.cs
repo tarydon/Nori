@@ -8,7 +8,7 @@ using Nori;
 
 class STPScene : Scene3 {
    public STPScene () {
-      var sr = new STEPReader ("N:/TData/Step/S00178.stp");
+      var sr = new STPReader ("N:/TData/Step/S00178.stp");
       mModel = sr.Load ();
  
       Lib.Tracer = TraceVN.Print;

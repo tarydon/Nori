@@ -111,7 +111,7 @@ E3Mesh
 RevCurve3
   Basis
 Block3
-  Name Ents
+  Name Origin Ents
 E3Cone
   HalfAngle
 E3Sphere

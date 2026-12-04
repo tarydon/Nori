@@ -59,7 +59,7 @@ class SurfModelScene : Scene3 {
    IDisposable mDisp;
 
    public void Draw () {
-      mModel = new STEPReader (UnfolderDemo.Files[UnfolderDemo.NFile]).Load ();
+      mModel = new STPReader (UnfolderDemo.Files[UnfolderDemo.NFile]).Load ();
       Bound = mModel.Bound; ZoomExtents ();
       Root = new GroupVN ([new Model3VN (mModel), new SimpleVN (DrawText) { Streaming = true }]);
    }
@@ -83,7 +83,7 @@ class SheetModelScene : Scene3 {
    IDisposable mDisp;
 
    public void Draw () {
-      var model = new STEPReader (UnfolderDemo.Files[UnfolderDemo.NFile]).Load ();
+      var model = new STPReader (UnfolderDemo.Files[UnfolderDemo.NFile]).Load ();
       mModel = new SheetMetalizer (model).Process ().Value;
       foreach (var flex in mModel.Ents.OfType<E3Flex> ())
          flex.IsSelected = true;
@@ -110,7 +110,7 @@ class UnfoldScene : Scene2 {
    IDisposable mDisp;
 
    public void Draw () {
-      var model = new STEPReader (UnfolderDemo.Files[UnfolderDemo.NFile]).Load ();
+      var model = new STPReader (UnfolderDemo.Files[UnfolderDemo.NFile]).Load ();
       var shmodel = new SheetMetalizer (model).Process ().Value;
       mDwg = new Unfolder (shmodel).Process ().Value;
       Bound = mDwg.Bound.InflatedF (1.05); ZoomExtents ();

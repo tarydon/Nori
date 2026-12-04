@@ -120,7 +120,9 @@ public partial class MainWindow : Window {
       var dv = model.Bound.DiagVector;
       mStatus.Text = $"{dv.X.RoundN ()} x {dv.Y.RoundN ()} x {dv.Z.RoundN ()}";
       sr.PrintAssembly ();
-      Lib.Trace ($"{model.Blocks.Count} blocks");
+
+      foreach (var block in model.Blocks) 
+         Lib.Trace ($" BLOCK '{block.Name}', {block.Ents.Count} ents");
       Lib.Trace ($"Name: {model.Props.GetValueOrDefault ("NAME")}");
    }
    Model3 mModel = new ();
