@@ -92,14 +92,13 @@ public partial class STEPReader {
       foreach (var node in Nodes.Values) {
          if (node.IsLeaf) {
             Block3? block = GetBlock3 (node.Name, node.ShapeRep);
+            if (block == null) GetBlock3 (node.Name, node.ShapeRep); // REMOVETHIS
             Check (block != null, 32);
             node.Block = block!;
          } else
             node.Block = new (node.Name, CoordSystem.World, []);
       }
 
-      Console.WriteLine ();
-      PrintAssembly ();
       return true;
 
       /*
@@ -149,10 +148,9 @@ public partial class STEPReader {
             return DoAdvancedBRep (name, n);
          case SHAPE_REPRESENTATION:
             ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[tup1.Index];
-            CoordSystem cs = CoordSystem.World; int brep = 0;
+            CoordSystem cs = CoordSystem.World; int brep = 0; 
             foreach (var a in sr.Items) {
                var tup2 = Data[a];
-               Console.WriteLine ($" #,{a} {Data[a].Kind}");
                switch (tup2.Kind) {
                   case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (a); break;
                   case MANIFOLD_SOLID_BREP: brep = a; break;
@@ -163,7 +161,12 @@ public partial class STEPReader {
                Block3 block = new (name, cs, mEnts); mEnts.Clear ();
                return block;
             }
+            if (sr.Items.Length == 1)
+               if (Data[sr.Items[0]].Kind is TRIMMED_CURVE or COMPOSITE_CURVE or CARTESIAN_POINT or AXIS2_PLACEMENT_3D)
+                  return Block3.Empty;
             break;
+         case MANIFOLD_SURFACE_SHAPE_REPRESENTATION:
+            return DoManifoldShape (name, n);
          default: throw new BadCaseException (tup1.Kind);
       }
       if (ShapeReprRel.TryGetValue (n, out var list)) {

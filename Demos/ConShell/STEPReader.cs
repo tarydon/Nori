@@ -118,15 +118,15 @@ public partial class STEPReader {
          case EDGE_CURVE: slot = Add (Edge, new Edge (RRef (), RRef (), RRef (), RBool ())); break;
          case FACE_BOUND: slot = Add (FaceBound, new (RRef (), RBool (), false)); break;
          case FACE_OUTER_BOUND: slot = Add (FaceBound, new (RRef (), RBool (), true)); break;
-         case FILL_AREA_STYLE_COLOUR or PLANE or SURFACE_STYLE_FILL_AREA or VERTEX_POINT
-            or VERTEX_LOOP:
+         case FILL_AREA_STYLE_COLOUR or PLANE or SURFACE_STYLE_FILL_AREA or VERTEX_POINT or VERTEX_LOOP:
             slot = Add (Int, RRef ());
             break;
+         case TRIMMED_CURVE or COMPOSITE_CURVE: slot = -1; break;
          case MANIFOLD_SOLID_BREP: slot = Add (Manifold, RRef ()); break;
          case ITEM_DEFINED_TRANSFORMATION or SHAPE_REPRESENTATION_RELATIONSHIP:
             RString (); int a = RRef (), b = RRef (); 
             slot = Add (TwoRef, new (a, b));
-            if (kind == SHAPE_REPRESENTATION_RELATIONSHIP) AddShapeRepRel (a, b); 
+            if (kind == SHAPE_REPRESENTATION_RELATIONSHIP) AddShapeRepRel (a, b);
             break;
          case LINE: slot = Add (Line, new (RRef (), RRef ())); break;
          case NEXT_ASSEMBLY_USAGE_OCCURRENCE: 
@@ -303,6 +303,13 @@ public partial class STEPReader {
             }
          } else {
             if (mR.TryMatch ("ENDSEC;"u8)) break;
+         }
+      }
+      foreach (var key in ShapeReprRel.Keys.ToList ()) {
+         if (Data[key].Kind is ADVANCED_BREP_SHAPE_REPRESENTATION) {
+            foreach (var val in ShapeReprRel[key]) {
+               AddShapeRepRel (val, key);
+            }
          }
       }
    }

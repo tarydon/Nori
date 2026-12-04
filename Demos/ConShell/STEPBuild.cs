@@ -50,6 +50,24 @@ public partial class STEPReader {
       return true;
    }
 
+   Block3 DoManifoldShape (string name, int mani) {
+      CoordSystem cs = CoordSystem.World;
+      ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (mani, MANIFOLD_SURFACE_SHAPE_REPRESENTATION)];
+      foreach (var n in sr.Items) {
+         var (kind, index) = Data[n];
+         switch (kind) {
+            case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (n); break;
+            case SHELL_BASED_SURFACE_MODEL:
+               var items = Ints2[index]; 
+               foreach (var nShell in items) DoShell (nShell, sr.Context);
+               break;
+            default: throw new BadCaseException (kind);
+         }
+      }
+      Block3 block = new (name, cs, mEnts); mEnts.Clear ();
+      return block; 
+   }
+
    Block3 DoAdvancedBRep (string name, int brep) {
       CoordSystem cs = CoordSystem.World;
       ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (brep, ADVANCED_BREP_SHAPE_REPRESENTATION)];
@@ -80,7 +98,7 @@ public partial class STEPReader {
 
       if (Data[nShell].Kind == ORIENTED_CLOSED_SHELL) 
          nShell = OShell[Data[nShell].Index].Shell;
-      var shell = Ints[GetIndex (nShell, CLOSED_SHELL)];
+      var shell = Ints[GetIndex (nShell, CLOSED_SHELL, OPEN_SHELL)];
       foreach (var n in shell.Items) {
          if (OnlyThisFace > 0 && n != OnlyThisFace) continue;
          if (DoFace (n) is { } ent) mEnts.Add (ent);
