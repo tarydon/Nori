@@ -22,7 +22,7 @@ class Program {
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
          // if (name != "S06418") continue; 
-         Console.Write ($"{i + 1}. {name} ");
+         Console.Write ($"TEST {i + 1}. {name} ");
          // LoadAndCrash (name);
          RegressionTest (name);
          Console.WriteLine ();
@@ -35,7 +35,6 @@ class Program {
       var sr = new STEPReader (file);
       try {
          var model = sr.Load ();
-         // if (model.Ents.Count == 0) Move (name, "EMPTY");
       } catch (Exception e) {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");

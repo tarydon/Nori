@@ -121,11 +121,12 @@ public partial class STEPReader {
             mModel.Ents.Add (new E3Insert (kvp.Key, node.Block, Matrix3.Identity));
       }
 
+      /*
       foreach (var block in mModel.Blocks) {
          Color4 color = Color4.RandomLight;
          foreach (var ent in block.Ents)
             ent.Color = color;
-      }
+      } */
 
       return mModel.Ents.Count > 0; 
    }
