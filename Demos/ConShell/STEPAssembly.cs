@@ -157,8 +157,8 @@ public partial class STEPReader {
             return DoAdvancedBRep (name, n);
          case MANIFOLD_SURFACE_SHAPE_REPRESENTATION: 
             return DoManifoldShape (name, n);
-         case GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION: 
-            return new (name, CoordSystem.World, []);
+         case GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION:
+            return MakeBlock (name, CoordSystem.World);
          case SHAPE_REPRESENTATION:
             ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[tup1.Index];
             CoordSystem cs = CoordSystem.World; int brep = 0; 

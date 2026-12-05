@@ -39,6 +39,7 @@ class Program {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");
          Console.ResetColor ();
+         Environment.Exit (-1);
       }
    }
 
