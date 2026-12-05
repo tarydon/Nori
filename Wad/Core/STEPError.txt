@@ -3,7 +3,6 @@
 3 | ADVANCED_BREP_SHAPE_REPRESENTATION does not contain MANIFOLD_SOLID_BREP
 4 | MANIFOLD Context does point to COMPOUND entity
 5 | Error parsing CONTEXT (trying to find units)
-27 | Error parsing CONTEXT (trying to find uncertainty)
 6 | Could not parse length units
 7 | Unknown length unit
 8 | Could not parse angle units
@@ -24,6 +23,7 @@
 24 | Error parsing COMPOUND (NURBCurve)
 25 | Ill formed QuasiCurve
 26 | Ill formed REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION
+27 | Error parsing CONTEXT (trying to find uncertainty)
 28 | Different units for length and fudge
 29 | ADVANCED_BREP_SHAPE_REPRESENTATION not found
 30 | No NAUO, Multiple MANIFOLD

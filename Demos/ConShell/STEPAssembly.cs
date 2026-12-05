@@ -108,7 +108,8 @@ public partial class STEPReader {
          Block3 block = node.Block!;
          foreach (var link in node.Children) {
             Node child = Nodes[link.Child];
-            CoordSystem childCS = MakeCoordSys (link.ChildXfm), parentCS = MakeCoordSys (link.ParentXfm);
+            CoordSystem childCS = MakeCoordSys (link.ChildXfm, false, 1),
+               parentCS = MakeCoordSys (link.ParentXfm, false, 1);
             var xfm = Matrix3.From (childCS) * Matrix3.To (parentCS);
             block.Add (new E3Insert (link.Id, child.Block, xfm));
          }
@@ -144,8 +145,12 @@ public partial class STEPReader {
    Block3? GetBlock3 (string name, int n) {
       var tup1 = Data[n];
       switch (tup1.Kind) {
-         case ADVANCED_BREP_SHAPE_REPRESENTATION:
+         case ADVANCED_BREP_SHAPE_REPRESENTATION: 
             return DoAdvancedBRep (name, n);
+         case MANIFOLD_SURFACE_SHAPE_REPRESENTATION: 
+            return DoManifoldShape (name, n);
+         case GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION: 
+            return new (name, CoordSystem.World, []);
          case SHAPE_REPRESENTATION:
             ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[tup1.Index];
             CoordSystem cs = CoordSystem.World; int brep = 0; 
@@ -166,8 +171,6 @@ public partial class STEPReader {
                if (Data[sr.Items[0]].Kind is TRIMMED_CURVE or COMPOSITE_CURVE or CARTESIAN_POINT)
                   return Block3.Empty;
             break;
-         case MANIFOLD_SURFACE_SHAPE_REPRESENTATION:
-            return DoManifoldShape (name, n);
          default: throw new BadCaseException (tup1.Kind);
       }
       if (ShapeReprRel.TryGetValue (n, out var list)) {

@@ -106,7 +106,9 @@ public partial class STEPReader {
          if (OnlyThisFace > 0 && n != OnlyThisFace) continue;
          if (DoFace (n) is { } ent) mEnts.Add (ent);
       }
+
       if (mScale != 1) {
+         Lib.Trace ($"{mScale} SCALE");
          var xfm = Matrix3.Scaling (mScale);
          for (int i = start; i < mEnts.Count; i++) mEnts[i] *= xfm;
       }
@@ -361,14 +363,14 @@ public partial class STEPReader {
    List<double> mTmpDouble = [];
    Dictionary<int, Curve3> mEdges = [];
 
-   CoordSystem MakeCoordSys (int nCS, bool flipped = false) {
+   CoordSystem MakeCoordSys (int nCS, bool flipped = false, double scale = 1) {
       var (kind, index) = Data[nCS];
       Check (kind == AXIS2_PLACEMENT_3D, 11);
       var cs = Axis3D[index];
       Vector3 zAxis = BVector (cs.ZAxis), xAxis;
       xAxis = (cs.XAxis == -1) ? Geo.GetXYFromZ (zAxis).x : BVector (cs.XAxis);
       Vector3 yAxis = flipped ? xAxis * zAxis : zAxis * xAxis;
-      return new (BPoint (cs.Origin), xAxis, yAxis);
+      return new (BPoint (cs.Origin) * scale, xAxis, yAxis); // REMOVETHIS
    }
 
    Point3 DoPoint (int nVertex) {
