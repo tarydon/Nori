@@ -97,6 +97,7 @@ public partial class MainWindow : Window {
       Lib.Whiteboard["FILENAME"] = Path.GetFileNameWithoutExtension (file);
       var sw = new Stopwatch ();
       var sr = new STEPReader (mFile = file);
+      sr.ColorBlocksRandom = true;
       var model = sr.Load ();
       var loadTime = sw.ElapsedMilliseconds;
       mModel = model;
@@ -151,7 +152,7 @@ public partial class MainWindow : Window {
    void OnLuxReady () {
       new SceneManipulator ();
       TraceVN.TextColor = Color4.Black;
-      TraceVN.HoldTime = 20;
+      TraceVN.HoldTime = 2000;
       Lib.Tracer = TraceVN.Print;
       mList.SelectedIndex = 0;
    }

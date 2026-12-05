@@ -12,7 +12,7 @@ public abstract class Ent3VN (Ent3 mEnt) : VNode (mEnt) {
       Color4 color = mEnt.Color;
       if (mEnt.IsColliding) color = new (255, 64, 32);
       else if (mEnt.IsSelected) color = new (128, 192, 255);
-      Lux.Color = color;
+      if (!color.IsNil) Lux.Color = color;
    }
 }
 #endregion
@@ -61,11 +61,6 @@ public class E3MeshVN (E3Mesh mMesh) : Ent3VN (mMesh) {
 /// We ask the E3Surface to compute and return a Mesh3 that we render here. Depending on 
 /// the IsTranslucent / NoStencil bits of the entity, we choose different Mesh rendering modes.
 public class E3SurfaceVN (E3Surface mSurface) : Ent3VN (mSurface) {
-   public override void SetAttributes () {   // REMOVETHIS
-      if (!mSurface.IsSelected) Lux.Color = mSurface.Color;
-      else base.SetAttributes ();
-   }
-
    public override void Draw () {
       var mode = (mSurface.IsTranslucent, mSurface.NoStencil) switch {
          (true, true) => EShadeMode.GlassNoStencil,
@@ -73,7 +68,6 @@ public class E3SurfaceVN (E3Surface mSurface) : Ent3VN (mSurface) {
          (false, true) => EShadeMode.PhongNoStencil,
          _ => EShadeMode.Phong,
       };
-      //mode = EShadeMode.PhongNoStencil; // REMOVETHIS
       Lux.Mesh (mSurface.Mesh, mode);
 
    }
@@ -117,6 +111,10 @@ class Block3VN (Block3 block) : VNode (block) {
       if (block.VNode is not Block3VN bvn)
          block.VNode = bvn = new Block3VN (block);
       return bvn;
+   }
+
+   public override void SetAttributes () {
+      if (!block.Color.IsNil) Lux.Color = block.Color;
    }
 
    // The children of the BlockVN are EntityVN, each one wrapping around one Entity in the block

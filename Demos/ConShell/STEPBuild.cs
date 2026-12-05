@@ -64,9 +64,7 @@ public partial class STEPReader {
             default: throw new BadCaseException (kind);
          }
       }
-      var block = new Block3 (name, cs, mEnts); mEnts.Clear ();
-      mBlockScale.Add (block, mScale);
-      return block; 
+      return MakeBlock (name, cs);
    }
 
    Block3 DoAdvancedBRep (string name, int brep) {
@@ -87,9 +85,7 @@ public partial class STEPReader {
             default: throw new BadCaseException (kind);
          }
       }
-      var block = new Block3 (name, cs, mEnts); mEnts.Clear ();
-      mBlockScale.Add (block, mScale);
-      return block;
+      return MakeBlock (name, cs);
    }
    Dictionary<Block3, double> mBlockScale = [];
 
@@ -108,7 +104,6 @@ public partial class STEPReader {
       }
 
       if (mScale != 1) {
-         Lib.Trace ($"{mScale} SCALE");
          var xfm = Matrix3.Scaling (mScale);
          for (int i = start; i < mEnts.Count; i++) mEnts[i] *= xfm;
       }

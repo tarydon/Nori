@@ -563,6 +563,8 @@ public class Block3 {
 
    public readonly CoordSystem Origin;
 
+   public Color4 Color = Color4.Nil;
+
    public IReadOnlyList<Ent3> Ents => mEnts;
    readonly List<Ent3> mEnts;
 

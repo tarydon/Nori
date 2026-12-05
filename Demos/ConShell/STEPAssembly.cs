@@ -1,5 +1,4 @@
-﻿using System.Text;
-using Nori.STEP;
+﻿using Nori.STEP;
 using static Nori.STEP.EKind;
 namespace Nori;
 
@@ -13,6 +12,8 @@ public partial class STEPReader {
          // For each of the SDR (SHAPE_DEFINITION_REPRESENTATION) we fetch the corresponding Product record
          int item1 = sd.Item1;
          if (Data[item1].Kind != PRODUCT_DEFINITION_SHAPE) {
+            continue;
+            // REMOVETHIS below stuff?
             if (Data[item1].Kind == PROPERTY_DEFINITION) { item1 = Int[Data[item1].Index]; }
             if (Data[item1].Kind == SHAPE_ASPECT) item1 = Int[Data[item1].Index];
          }
@@ -96,22 +97,31 @@ public partial class STEPReader {
             node.Block = block!;
          } else {
             node.Block = GetBlock3 (node.Name, node.ShapeRep) ??
-               new (node.Name, CoordSystem.World, []);
+               MakeBlock (node.Name, CoordSystem.World);
          }
       }
 
       // Now, create the inserts of each of the children into the paren nodes
       // Then, create the inserts of each of the children into the parent node
       foreach (var node in Nodes.Values) {
-         mModel.Add (node.Block);
+         // Add this block into the model's list of blocks first, and if this
+         // is a leaf, then it cannot have any children (whose inserts we would need
+         // to add into this block).
+         Block3 parentBlock = node.Block;
+         mModel.Add (parentBlock);
          if (node.IsLeaf) continue;
-         Block3 block = node.Block!;
+
+         double parentScale = mBlockScale[parentBlock];
          foreach (var link in node.Children) {
             Node child = Nodes[link.Child];
-            CoordSystem childCS = MakeCoordSys (link.ChildXfm, false, 1),
-               parentCS = MakeCoordSys (link.ParentXfm, false, 1);
+            Block3 childBlock = child.Block;
+            double childScale = mBlockScale[childBlock];
+
+            // Compute the composite transform
+            CoordSystem childCS = MakeCoordSys (link.ChildXfm, false, childScale),
+                       parentCS = MakeCoordSys (link.ParentXfm, false, parentScale);
             var xfm = Matrix3.From (childCS) * Matrix3.To (parentCS);
-            block.Add (new E3Insert (link.Id, child.Block, xfm));
+            parentBlock.Add (new E3Insert (link.Id, child.Block, xfm));
          }
       }
       // Finally, add one insert into the Part for each of the root nodes we have
@@ -121,15 +131,12 @@ public partial class STEPReader {
             mModel.Ents.Add (new E3Insert (kvp.Key, node.Block, Matrix3.Identity));
       }
 
-      /*
-      foreach (var block in mModel.Blocks) {
-         Color4 color = Color4.RandomLight;
-         foreach (var ent in block.Ents)
-            ent.Color = color;
-      } */
-
+      if (ColorBlocksRandom) 
+         foreach (var block in mModel.Blocks)
+            block.Color = Color4.RandomLight;
       return mModel.Ents.Count > 0; 
    }
+   public bool ColorBlocksRandom;
 
    // Handles the case where the STEP file is just a simple part.
    // Case 1: Just one leaf node, no links
@@ -164,13 +171,12 @@ public partial class STEPReader {
             }
             if (brep > 0) {
                DoShell (Manifold[Data[brep].Index], sr.Context);
-               var block = new Block3 (name, cs, mEnts); mEnts.Clear ();
-               mBlockScale[block] = mScale;
-               return block;
+               return MakeBlock (name, cs);
             }
             if (sr.Items.Length == 1)
                if (Data[sr.Items[0]].Kind is TRIMMED_CURVE or COMPOSITE_CURVE or CARTESIAN_POINT)
                   return Block3.Empty;
+            (mScale, mAngScale, mFudge) = ParseContext (sr.Context);
             break;
          default: throw new BadCaseException (tup1.Kind);
       }
@@ -179,6 +185,12 @@ public partial class STEPReader {
             if (GetBlock3 (name, n2) is { } block) return block;
       }
       return null;
+   }
+
+   Block3 MakeBlock (string name, CoordSystem cs) {
+      Block3 block = new (name, cs, mEnts); mEnts.Clear ();
+      mBlockScale[block] = mScale;
+      return block;
    }
 
    public bool IsSimplePart () {
