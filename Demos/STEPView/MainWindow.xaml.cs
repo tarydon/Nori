@@ -152,7 +152,7 @@ public partial class MainWindow : Window {
    void OnLuxReady () {
       new SceneManipulator ();
       TraceVN.TextColor = Color4.Black;
-      TraceVN.HoldTime = 2000;
+      TraceVN.HoldTime = 20;
       Lib.Tracer = TraceVN.Print;
       mList.SelectedIndex = 0;
    }

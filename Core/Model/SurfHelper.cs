@@ -119,7 +119,7 @@ class SurfaceMesher (E3Surface surf) {
    readonly List<Node> mNodes = [];
    readonly List<int> mTris = [];
    readonly List<int> mWires = [];
-   const int MAXLEVEL = 100;
+   const int MAXLEVEL = 10;
    readonly E3Surface mSurf = surf;
    double mTolerance;
 }

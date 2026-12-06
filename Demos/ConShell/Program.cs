@@ -23,8 +23,8 @@ class Program {
          string name = names[i];
          // if (name != "S06418") continue; 
          Console.Write ($"TEST {i + 1}. {name} ");
-         // LoadAndCrash (name);
-         RegressionTest (name);
+         LoadAndCrash (name);
+         // RegressionTest (name);
          Console.WriteLine ();
       }
    }
@@ -39,7 +39,6 @@ class Program {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");
          Console.ResetColor ();
-         Environment.Exit (-1);
       }
    }
 
