@@ -119,6 +119,39 @@ public class Arc3 : Curve3 {
       => (CS, Radius, AngSpan) = (cs, radius, angSpan);
    Arc3 () { }
 
+   /// <summary>Creates an arc passing through 3 points</summary>
+   /// The input to this routine actually takes 4 points - the start point, mid-point, 
+   /// the 3-quarter point and the end point of the arc. This might seem strange, but 
+   /// consider that a lot of the time, we are constructing full-circle arcs. In these cases,
+   /// the start and end points are the same and the start-mid-end trio of points actually
+   /// degenerates to a collinear case. We cannot therefore construct the arc then. Thus
+   /// we pass a three-quarter point (a point at about 0.75 lie) on the arc and that can
+   /// serve as a backup in case the end-point is too close to the start point.
+   public Arc3 (int pairId, Point3 start, Point3 mid, Point3 threeQ, Point3 end) : base (pairId) {
+      Point3 cen; Vector3 vecx, vecy;
+      if (start.DistTo (end) > start.DistTo (threeQ) - Lib.Delta) {
+         cen = Geo.Get3PCircle (start, mid, end);
+         vecx = start - cen; vecy = mid - cen;
+      } else {
+         cen = Geo.Get3PCircle (start, mid, threeQ);
+         if (start.DistTo (threeQ) > start.DistTo (mid))
+            (vecx, vecy) = (start - cen, mid - cen);
+         else {
+            Point3 quarter = threeQ + (cen - threeQ) * 2;
+            (vecx, vecy) = (start - cen, quarter - cen);
+         }
+      }
+      if (cen.IsNil) throw new ArgumentException ("Cannot make an Arc through collinear points");
+      var cs = new CoordSystem (cen, vecx, vecy);
+      Matrix3 from = Matrix3.From (in cs);
+
+      Point2 pend = (Point2)(end * from);
+      double span = Point2.Zero.AngleTo (pend);
+      if (span.IsZero (Lib.Delta)) span = Lib.TwoPI;
+      else if (span < 0) span += Lib.TwoPI;
+      CS = cs; Radius = cen.DistTo (start); AngSpan = span;
+   }
+
    // Properties ---------------------------------------------------------------
    /// <summary>Angular span of the arc (in radians)</summary>
    /// The arc always starts at the point (Radius, 0, 0) in its local
@@ -387,7 +420,7 @@ public class NurbsCurve3 : Curve3 {
 
    public NurbsCurve3 (int pairId, ImmutableArray<Point3> ctrl, ImmutableArray<double> knot, ImmutableArray<double> weight, Bound1D domain) : base (pairId) {
       mImp = new SplineImp (ctrl.Length, knot);
-      Ctrl = ctrl; Weight = weight;
+      mCtrl = ctrl; Weight = weight;
       Rational = !(weight.IsEmpty || weight.All (a => a.EQ (1)));
       mDomain = domain;
       if (!Rational) Weight = [];
@@ -395,7 +428,7 @@ public class NurbsCurve3 : Curve3 {
 
    // Constructor used to create trimmed version of this spline.
    private NurbsCurve3 (NurbsCurve3 original, Bound1D domain) : base (original.PairId) {
-      (mImp, Ctrl, Weight, Rational) = (original.mImp, original.Ctrl, original.Weight, original.Rational);
+      (mImp, mCtrl, Weight, Rational) = (original.mImp, original.Ctrl, original.Weight, original.Rational);
       mDomain = domain;
    }
    NurbsCurve3 () => mImp = null!;
@@ -403,7 +436,8 @@ public class NurbsCurve3 : Curve3 {
 
    // Properties ---------------------------------------------------------------
    /// <summary>The set of control points for this Spline</summary>
-   public readonly ImmutableArray<Point3> Ctrl;
+   public ImmutableArray<Point3> Ctrl => mCtrl;
+   ImmutableArray<Point3> mCtrl;
 
    /// <summary>The domain of the NurbsCurve is just from the first to last knot</summary>
    public override Bound1D Domain => mDomain; 
@@ -538,6 +572,11 @@ public class NurbsCurve3 : Curve3 {
 
    /// <summary>Used to adjust the domain of a NurbsCurve (trimming)</summary>
    public void SetDomain (Bound1D domain) => mDomain = domain;
+
+   /// <summary>
+   /// Sets an updated list of control points
+   /// </summary>
+   public void SetCtrlPts (ImmutableArray<Point3> pts) => mCtrl = pts;
 
    // Nested types -------------------------------------------------------------
    // Node is an internal struct used during discretization of a spline

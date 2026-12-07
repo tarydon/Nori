@@ -117,7 +117,7 @@ public partial class STEPReader {
 
    // Builds a face (surface), given a pointer to an ADVANCED_FACE. 
    Ent3 DoFace (int nFace) {
-      Face face = Face[GetIndex (nFace, ADVANCED_FACE)];
+      Face face = Face[GetIndex (nFace, ADVANCED_FACE, FACE_SURFACE)];
       var (kind, index) = Data[face.Surface];
       List<Contour3> atrims = DoContours (face.Contours, out bool outerFound);
       ImmutableArray<Contour3> trims = [.. atrims];
@@ -269,7 +269,7 @@ public partial class STEPReader {
          Curve3 c0 = mTmpCurves[^1];
          for (int k = 0; k < mTmpCurves.Count; k++) {
             Curve3 c1 = mTmpCurves[k];
-            Check (c0.End.EQ (c1.Start, mFudge), 21);
+            mMaxContourGapSq = Math.Max (c0.End.DistToSq (c1.Start), mMaxContourGapSq);
             c0 = c1;
          }
          var contour = new Contour3 ([.. mTmpCurves]);
@@ -280,13 +280,15 @@ public partial class STEPReader {
    }
    List<Curve3> mTmpCurves = [];
    List<Contour3> mTmpContours = [];
+   double mMaxContourGapSq;
+
+   public double MaxContourGap => Math.Sqrt (mMaxContourGapSq);
 
    Curve3 DoCurve (int id, bool reverse) {
       var oedge = OEdge[GetIndex (id, ORIENTED_EDGE)];
       reverse ^= oedge.Reverse;
       int edgeId = oedge.Edge;
       var ecurve = Edge[GetIndex (edgeId, EDGE_CURVE)];
-
       if (mEdges.TryGetValue (edgeId, out var curve)) {
          reverse ^= ecurve.Reverse;
          return reverse ? new RevCurve3 (curve) : curve;
@@ -341,15 +343,39 @@ public partial class STEPReader {
 
       // Helper ............................................
       Curve3 CacheAndReturn (NurbsCurve3 nurb, bool reverse) {
-         // We have to check if the start and end match the endpoints of the nurb. If not, 
-         // we to trim it
-         bool trimmed = false;
+         // We have to check if the start and end match the endpoints of the nurb.
+         // Sometimes, this does not happen because of inaccuracies in the incoming data
+         Point3[]? pts = null;
          Point3 s = reverse ? end : start, e = reverse ? start : end;
-         double t0 = nurb.Knot[0], t1 = nurb.Knot[^1];
-         if (!nurb.Start.EQ (s, mFudge)) { trimmed = true; t0 = nurb.GetT (s); }
-         if (!nurb.End.EQ (e, mFudge)) { trimmed = true; t1 = nurb.GetT (e); }
-         if (trimmed) nurb.SetDomain (new (t0, t1));     // TO-DO check for situations where t0 == t1 (null domain)
 
+         // First, evaluate the nurb at the start and end and check it with the stated
+         // endpoints of the curve
+         double t0 = nurb.Knot[0], t1 = nurb.Knot[^1], tEps = (t1 - t0) / 100;
+         if (!nurb.Start.EQ (s, mFudge)) {
+            // If the start does not match, evaluate a new start value for the domain
+            double t = nurb.GetT (s);
+            // Sometimes, the computed value lies just OUTSIDE the actual knot vector of
+            // the NURB. In this case, we can adjust the start point only by actually adjusting
+            // the first control point
+            if (t < t0 + tEps) { pts = [.. nurb.Ctrl]; pts[0] = s; t = t0; }
+            t0 = t;
+         }
+         if (!nurb.End.EQ (e, mFudge)) {
+            // Likewise, if the end does not match, evaluate a new end, and if that goes outside
+            // the domain of the nurb, adjust the control points vector
+            double t = nurb.GetT (e);
+            if (t > t1 - tEps) { pts ??= [.. nurb.Ctrl]; pts[^1] = e; t = t1; }
+            t1 = t;
+         }
+         // If the t0..t1 does not match the knot vector, adjust the domain
+         bool changed = false;
+         if (t0 != nurb.Knot[0] && t1 != nurb.Knot[^1]) { nurb.SetDomain (new (t0, t1)); changed = true; }
+         // If the control points have been modified, adjust the control mesh
+         if (pts != null) { nurb.SetCtrlPts ([.. pts]); changed = true; }
+         if (changed) { // REMOVETHIS
+            Check (nurb.Start.EQ (s, mFudge), 33);
+            Check (nurb.End.EQ (e, mFudge), 33);
+         }
          mEdges.Add (edgeId, nurb);
          return reverse ? new RevCurve3 (nurb) : nurb;
       }
@@ -402,8 +428,6 @@ public partial class STEPReader {
 
    Arc3 MakeArc (int pairId, Circle circle, Point3 start, Point3 end, bool reverse) {
       CoordSystem cs = MakeCoordSys (circle.CoordSys, reverse);
-      OptCheck (cs.Org.DistTo (start).EQ (circle.Radius, mFudge), 19);
-      OptCheck (cs.Org.DistTo (end).EQ (circle.Radius, mFudge), 19);
 
       // Try to compose a local coordinate system for this Arc3
       // 1. The center is just cs.Org (the original center of the underlying circle)
@@ -424,8 +448,12 @@ public partial class STEPReader {
          if (endV.Opposing (csFinal.VecY)) angSpan = Lib.TwoPI - angSpan;
       }
       var a3 = new Arc3 (pairId, csFinal, circle.Radius, angSpan);
-      OptCheck (a3.Start.EQ (start, mFudge), 19);
-      OptCheck (a3.End.EQ (end, mFudge), 19);
+      if (!a3.Start.EQ (start, mFudge) || !a3.End.EQ (end, mFudge)) {
+         double threeQ = 0.75.Along (a3.Domain.Min, a3.Domain.Max);
+         a3 = new Arc3 (a3.PairId, start, a3.Midpoint, a3.GetPoint (threeQ), end);
+         Check (a3.Start.EQ (start), 19);
+         Check (a3.End.EQ (end), 19);
+      }
       return a3;
    }
    const double MAGIC_ArcRadiusError = 0.01;

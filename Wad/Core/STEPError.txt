@@ -29,6 +29,7 @@
 30 | No NAUO, Multiple MANIFOLD
 31 | NAUO link not matching parent/child
 32 | Unable to get geometry for part
+33 | Error creating NURB curve
 
 100 | Not a PLANE
 101 | FACE.Dir == false

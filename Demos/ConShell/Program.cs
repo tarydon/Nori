@@ -35,10 +35,12 @@ class Program {
       var sr = new STEPReader (file);
       try {
          var model = sr.Load ();
+         if (model.Ents.Count == 0) throw new Exception ("EMPTY");
       } catch (Exception e) {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");
          Console.ResetColor ();
+         if (!e.Message.Contains ("Unable to get")) Move (name, "CRASH");
       }
    }
 

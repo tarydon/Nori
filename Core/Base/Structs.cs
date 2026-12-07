@@ -163,8 +163,10 @@ public readonly struct CoordSystem {
    /// <summary>Constructor to make a CoordSystem given the origin, X and Y axes</summary>
    public CoordSystem (Point3 org, Vector3 vecx, Vector3 vecy) {
       (Org, VecX, VecY) = (org, vecx.Normalized (), vecy.Normalized ());
-      if (!VecX.CosineToAlreadyNormalized (VecY).IsZero ())
-         throw new InvalidOperationException ("CoordSystem basis vectors are not orthogonal");
+      if (!VecX.CosineToAlreadyNormalized (VecY).IsZero ()) {
+         Vector3 vecZ = VecX * VecY;
+         VecY = (vecZ * VecX).Normalized ();
+      }
    }
 
    /// <summary>A new coordinate system that has only a shift of origin (alignment is the same as world)</summary>
@@ -271,7 +273,7 @@ public readonly struct PlaneDef {
       C = p1.X * (p2.Y - p3.Y) + p2.X * (p3.Y - p1.Y) + p3.X * (p1.Y - p2.Y);
       D = -p1.X * (p2.Y * p3.Z - p3.Y * p2.Z) - p2.X * (p3.Y * p1.Z - p1.Y * p3.Z) - p3.X * (p1.Y * p2.Z - p2.Y * p1.Z);
       double f = Sqrt (A * A + B * B + C * C);
-      if (f.IsZero ()) throw new InvalidOperationException ("Cannot create a PlaneDef with 3 collinear points");
+      if (f.IsZero ()) throw new ArgumentException ("Cannot create a PlaneDef with 3 collinear points");
       A /= f; B /= f; C /= f; D /= f;
    }
 

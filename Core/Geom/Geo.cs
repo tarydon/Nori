@@ -177,6 +177,40 @@ public static class Geo {
       return LineXLine (mid1, mid1 + perp1, mid2, mid2 + perp2);
    }
 
+   /// <summary>Given 3 points in space, returns the center of the circle passing through them.</summary>
+   /// This computes the center in Barycentric coordinates and then converts that to cartesian.
+   /// This is an efficient way to do this while minimizing the number of trigonometric
+   /// operations. Here's an explanation of how to express the circumcenter in barycentric 
+   /// coordinates:
+   /// http://mathworld.wolfram.com/BarycentricCoordinates.html.
+   static public Point3 Get3PCircle (Point3 A, Point3 B, Point3 C) {
+      return Compute (A, B, C);
+
+      // Helper ...........................................
+      static Point3 Compute (Point3 A, Point3 B, Point3 C, bool recursing = false) {
+         // First, we get the squares of the side lengths, and compute the barycentric
+         // coordinates of the circumcenter as t1,t2 and t3.
+         double c = A.DistToSq (B), a = B.DistToSq (C), b = C.DistToSq (A);
+         double t1 = a * (b + c - a), t2 = b * (c + a - b), t3 = c * (a + b - c);
+
+         // If the sum of t1 + t2 + t3 is zero, the 3 points are essentially collinear and we cannot
+         // compute the center; in such a case we return Point3.Nil
+         double sum = t1 + t2 + t3;
+         double ratio = sum / ((a + b + c) / 3);
+         if (sum < Lib.EpsilonSq || ratio < Lib.EpsilonSq) return Point3.Nil;
+
+         // Otherwise, we find the Point2 Q on the line B-C that divides the span
+         // in the ratio t3:t2. Then the points that divides the line A-Q in the ratio
+         // (t2+t3 : t1+t2+t3) is the circumcenter
+         if ((t2 + t3).IsZero ()) {
+            if (recursing) return Point3.Nil;
+            return Compute (B, C, A, true);
+         }
+         Point3 Q = (t3 / (t2 + t3)).Along (B, C);
+         return ((t2 + t3) / sum).Along (A, Q);
+      }
+   }
+
    /// <summary>Returns the angle-bisector of the lines a-b and c-d</summary>
    /// This returns a tuple (P,Q) where P is the intersection point of the two lines,
    /// and Q is a point on the bisector leading out from that intersection. Since there are
