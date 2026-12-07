@@ -276,7 +276,7 @@ public partial class Poly {
    /// between the chord and the original arc) and the angleLimit (turn angle between successive chords
    /// approximating the arc) - the tighter of those two constraints will eventually determine the number
    /// of segments each arc gets divided into.
-   [Obsolete ("Use Poly.Discretize (pts, eTess)")]
+   [Obsolete ("Use Poly.Discretize (pts, eTess) (REMOVE 2027.01.31)")]
    public void Discretize (List<Point2> pts, double threshold, double angleLimit) {
       if (!HasArcs) pts.AddRange (mPts);
       else {

@@ -181,8 +181,15 @@ public partial class STEPReader {
          default: throw new BadCaseException (tup1.Kind);
       }
       if (ShapeReprRel.TryGetValue (n, out var list)) {
-         foreach (var n2 in list) 
-            if (GetBlock3 (name, n2) is { } block) return block;
+         Block3? block = null;
+         foreach (var n2 in list) {
+            Block3? blk = GetBlock3 (name, n2);
+            if (blk != null) {
+               if (block == null) block = blk;
+               else blk.Ents.ForEach (block.Add);
+            }
+         }
+         return block;
       }
       return null;
    }

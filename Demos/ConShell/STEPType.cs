@@ -150,12 +150,18 @@ readonly struct OffsetSurf (int nSurf, double dist) {
    public readonly double Offset = dist;
 }
 
-readonly struct Product (int id, string name, string desc, int[] frames) {
+readonly struct Product {
+   public Product (int id, string label, string name, string desc, int[] frames) {
+      Id = id; Label = label; Description = desc; Name = name.Replace ("\n", ""); Frame = frames;
+      if (Name.IsBlank ()) Name = Description;
+      if (Name.IsBlank ()) Name = Label;
+   }
    public override string ToString () => $"#{Id} '{Name}'";
-   public readonly int Id = id;
-   public readonly string Description = desc;
-   public readonly string Name = name.Replace ("\n", "");
-   public readonly int[] Frame = frames;
+   public readonly int Id;
+   public readonly string Label;
+   public readonly string Description;
+   public readonly string Name;
+   public readonly int[] Frame;
 }
 
 readonly struct QuasiCurve (int degree, int[] pts) {

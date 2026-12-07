@@ -90,7 +90,7 @@ public class SceneManipulator {
          if (mi.Button == EMouseButton.Left && sc is Scene3 sc3) {
             if (Lux.Pick (mi.Position) is { } vnode) {
                if (vnode.Obj != null) {
-                  sc.Picked ((Picked = vnode).Obj);
+                  sc.Picked (Picked = vnode);
                   Picked = null; 
                }
             } else
@@ -100,6 +100,7 @@ public class SceneManipulator {
             new ScenePanner (sc, mi.Position);
       }
    }
+   [Obsolete ("Use Scene.Picked(VNode) override instead (REMOVE 2027.01.31)")]
    public static VNode? Picked;
 
    // Zoom in/out when the mouse wheel is rotated

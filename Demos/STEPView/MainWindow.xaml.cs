@@ -29,6 +29,7 @@ public partial class MainWindow : Window {
          
          F : Open in Flux
          2 : Drawing
+         3 : Sheet-Metalize
          A : Toggle selection
          W : Toggle wireframe
          Del : Delete surface
@@ -46,6 +47,10 @@ public partial class MainWindow : Window {
          case Key.F: DoOpenInFlux (); break;
 
          case Key.A: (Lux.UIScene as STEPScene)?.ToggleSelection (); break;
+         case Key.D3:
+            var shmodel0 = new SheetMetalizer (mModel).Process ().Value;
+            Lux.UIScene = new Scene3 (Color4.Gray (208), shmodel0.Bound, new Model3VN (shmodel0));
+            break;
          case Key.D2:
             var shmodel = new SheetMetalizer (mModel).Process ().Value;
             var dwg = new Unfolder (shmodel).Process ().Value;

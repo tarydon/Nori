@@ -241,7 +241,13 @@ public abstract class Scene {
    protected abstract Point3 Midpoint { get; }
 
    /// <summary>Called when an object is picked</summary>
+   [Obsolete ("Use Scene3.Picked(VNode) override instead (REMOVE 2027.04.01)")]
    public virtual void Picked (object obj) => Lib.Trace ($"Picked: {obj}");
+
+   /// <summary>
+   /// Called when an object is picked
+   /// </summary>
+   public virtual void Picked (VNode node) => Lib.Trace ($"Picked: {node.Obj}");
 }
 #endregion
 
@@ -278,7 +284,7 @@ public class Scene2 : Scene {
 /// - The 'viewpoint' is expressed using an X + Z turntable convention
 public class Scene3 : Scene {
    public Scene3 () { }
-   public Scene3 (Color4 bgrd, Bound3 bound, VNode root)
+   public Scene3 (Color4 bgrd, Bound3 bound, VNode? root)
       => (BgrdColor, Bound, Root) = (bgrd, bound, root);
 
    // Properties ---------------------------------------------------------------

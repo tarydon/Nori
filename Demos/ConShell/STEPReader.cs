@@ -76,7 +76,10 @@ public partial class STEPReader {
    void REntity (int id, EKind kind) {
       if (kind > _IGNORE) return;
       if (mR.TryMatch ('$')) mR.Match (',');
-      else if (mR.TryMatch ('\'')) mR.SkipTo ('\'').Match (',');
+      else if (mR.TryMatch ('\'')) {
+         mLabel0 = mR.Pos; mR.SkipTo ('\''); mLabel1 = mR.Pos;
+         mR.Match (',');
+      }
       int slot;
       switch (kind) {
          case ADVANCED_FACE or FACE_SURFACE: slot = Add (Face, new Face (RRefs (), RRef (), RBool ())); break;
@@ -142,7 +145,7 @@ public partial class STEPReader {
             slot = Add (OShell, new (RRef (), RBool ()));
             break;
          case OVER_RIDING_STYLED_ITEM: slot = Add (StyleOverride, new (RRefs (), RRef (), RRef ())); break;
-         case PRODUCT: slot = Add (Product, new (id, RString (), RString (), RRefs ())); break;
+         case PRODUCT: slot = Add (Product, new (id, GetLabel (), RString (), RString (), RRefs ())); break;
          case PRODUCT_DEFINITION_FORMATION or PRODUCT_DEFINITION or PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE
          or PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS or SHAPE_ASPECT or PROPERTY_DEFINITION
          or PRODUCT_DEFINITION_SHAPE:
@@ -166,6 +169,9 @@ public partial class STEPReader {
       }
       Data[id] = (kind, slot);
    }
+   int mLabel0, mLabel1;
+
+   string GetLabel () => Encoding.UTF8.GetString (mRaw, mLabel0, mLabel1 - mLabel0 - 1);
 
    // Adds a shape-representation relationship between A and B
    void AddShapeRepRel (int a, int b) {

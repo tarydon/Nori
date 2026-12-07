@@ -40,7 +40,7 @@ public static partial class Lux {
    static Point3 mPickPos;
 
    /// <summary>How many world units does one pixel correspond to (for the current scene)</summary>
-   [Obsolete ("Use Scene.PixelScale")]
+   [Obsolete ("Use Scene.PixelScale (REMOVE 2027.01.31)")]
    public static double PixelScale {
       get {
          var scene = UIScene;
@@ -77,7 +77,7 @@ public static partial class Lux {
    public static IObservable<int> ViewBound => mViewBound;
    internal static Subject<int> mViewBound = new ();
 
-   [Obsolete ("Use Lux.PanelSize instead")]
+   [Obsolete ("Use Lux.PanelSize instead (REMOVE 2027.01.31)")]
    public static Vec2S Viewport => PanelSize;
 
    // Methods ------------------------------------------------------------------
@@ -163,14 +163,14 @@ public static partial class Lux {
    }
 
    /// <summary>Converts a pixel coordinate to world coordinates</summary>
-   [Obsolete ("Use Scene.PixelToWorld instead")]
+   [Obsolete ("Use Scene.PixelToWorld instead (REMOVE 2027.01.31)")]
    public static Point3 PixelToWorld (Vec2S pix) {
       if (UIScene is not Scene scene) return new (pix.X, pix.Y, 0);
       return scene.PixelToWorld (pix);
    }
 
    /// <summary>Render a Scene to an image (for example, to generate a thumbnail)</summary>
-   [Obsolete ("Use Scene.RenderToImage")]
+   [Obsolete ("Use Scene.RenderToImage (REMOVE 2027.01.31)")]
    public static DIBitmap RenderToImage (Scene scene, Vec2S size, DIBitmap.EFormat fmt) {
       if (size.X % 4 != 0) throw new ArgumentException ("Lux.RenderToImage: image width must be a multiple of 4");
       bool unAttached = mScenes.None (a => a.Scene == scene);

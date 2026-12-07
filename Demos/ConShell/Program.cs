@@ -23,8 +23,8 @@ class Program {
          string name = names[i];
          // if (name != "S06418") continue; 
          Console.Write ($"TEST {i + 1}. {name} ");
-         LoadAndCrash (name);
-         // RegressionTest (name);
+         // LoadAndCrash (name);
+         RegressionTest (name);
          Console.WriteLine ();
       }
    }
@@ -35,12 +35,10 @@ class Program {
       var sr = new STEPReader (file);
       try {
          var model = sr.Load ();
-         if (model.Ents.Count == 0) throw new Exception ("EMPTY");
       } catch (Exception e) {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");
          Console.ResetColor ();
-         if (!e.Message.Contains ("Unable to get")) Move (name, "CRASH");
       }
    }
 

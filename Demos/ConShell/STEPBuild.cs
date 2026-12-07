@@ -45,7 +45,7 @@ public partial class STEPReader {
       // MultiBody flag for the model.
       var block = DoAdvancedBRep (name, shapeReps[0].Id);
       mModel.Ents.AddRange (block.Ents);
-      if (!name.IsBlank ()) mModel.SetProp ("NAME", name);
+      if (!name.IsBlank () && name != "PART--DESC") mModel.SetProp ("NAME", name);
       if (mMultiBody) mModel.IsMultiBody = true;
       return true;
    }
