@@ -21,14 +21,62 @@ class Program {
       Console.Title = $"Processing {names.Length} files";
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
-         // if (name != "S06418") continue; 
-         Console.Write ($"TEST {i + 1}. {name} ");
-         // LoadAndCrash (name);
-         // RegressionTest (name);
-         GrabAssemblies (name);
+         Console.Write ($"{i + 1}. {name} ");
+         ProcessSheetMetal (name);
          Console.WriteLine ();
       }
    }
+
+   static void ProcessSheetMetal (string name) {
+      LoadSMDict ();
+      if (!mDict.TryGetValue (name, out var info)) Move (name, "SM-NOT");
+
+      try {
+         var file = $"W:\\STEP\\{name}.stp";
+         var sr = new STEPReader (file);
+         var model = sr.Load ();
+         var res1 = new SheetMetalizer (model).Process ();
+         if (res1.IsErr) { Move (name, "SM-THICKEN"); return; }
+         var shmodel = res1.Value;
+         if (shmodel.Ents.OfType<E3Flat> ().Count () != info.Planes) { Move (name, "SM-ENTS"); return; }
+         if (shmodel.Ents.OfType<E3Flex> ().Count () != info.Flexes) { Move (name, "SM-ENTS"); return; }
+
+         var res2 = new Unfolder (shmodel).Process ();
+         if (res2.IsErr) { Move (name, "SM-UNFOLD"); return; }
+         var dwg = res2.Value;
+         if (dwg.Polys.Any (a => a.IsOpen)) { Move (name, "SM-UNFOLD"); return; }
+         if (!dwg.MarkInOut ()) { Move (name, "SM-UNFOLD"); return; }
+         if (info.Forms > 0) { Move (name, "SM-FORM"); return; }
+
+         int cPolys = dwg.Polys.Count (), cBends = dwg.Ents.OfType<E2Bendline> ().Count ();
+         var poly = dwg.Ents.OfType<E2Poly> ().Single (a => a.IsOuter);
+         double peri = poly.Poly.GetPerimeter ();
+         if (info.Polys != cPolys || info.Bends != cBends) { Move (name, "SM-ENTS"); return; }
+
+         double err = info.Perimeter * 0.001;
+         if (peri.EQ (info.Perimeter, err)) Move (name, "SM-PERFECT");
+         Console.Write ($" {info.Perimeter} {peri.Round (3)}");
+      } catch {
+         Move (name, "SM-CRASH");
+      }
+   }
+
+   static void LoadSMDict () {
+      if (mDict.Count == 0) {
+         var lines = File.ReadAllLines ("W:\\STEP\\NOTES\\sheet-metal.csv");
+         for (int i = 1; i < lines.Length; i++) {
+            string[] word = lines[i].Split (',');
+            string root = word[0];
+            int size = word[1].ToInt (), poly = word[2].ToInt (), bend = word[3].ToInt (),
+               plane = word[4].ToInt (), flex = word[5].ToInt (), form = word[6].ToInt (); 
+            double peri = word[7].ToDouble ();
+            var info = new SMInfo (root, size, plane, flex, form, poly, bend, peri);
+            mDict[root] = info;
+         }
+      }
+   }
+   readonly record struct SMInfo (string Name, int Size, int Planes, int Flexes, int Forms, int Polys, int Bends, double Perimeter);
+   static Dictionary<string, SMInfo> mDict = [];
 
    static void GrabAssemblies (string name) {
       try {
@@ -67,120 +115,6 @@ class Program {
          Process.Start ("winmergeu.exe", $"{file0} {file1}").WaitForExit ();
       } else
          Move (name, "PERFECT");
-   }
-
-   // Tries to load an assembly part
-   static void LoadAssembly (string name) {
-      var file = $"W:\\STEP\\{name}.stp";
-      var sr = new STEPReader (file);
-      var model = sr.Load ();
-      bool s = sr.IsSimplePart ();
-      return;
-   }
-
-   // Filters for assembly parts and move those into 'ASSY'
-   static void FilterAssembly (string name) {
-      var file = $"W:\\STEP\\{name}.stp";
-      var sr = new STEPReader (file);
-      try {
-         var model = sr.Load ();
-         if (!sr.IsSimplePart ()) { Move (name, "ASSY"); Console.Write ("  ***ASSY***"); }
-      } catch {
-      }
-   }
-
-   static void AssyProcses (string name) {
-      var file = $"W:\\STEP\\{name}.stp";
-      try {
-         var sr = new STEPReader (file);
-         var model = sr.Load ();
-         if (sr.IsSimplePart ()) Console.Write (" SIMPLE");
-         else { Console.Write (" **ASSY**"); Move (name, "ASSY"); }
-      } catch {
-      }
-   }
-
-   static void CompareSurface (string name) {
-      // Load the sheet metal model      
-      var file = $"W:\\STEP\\{name}.stp";
-      var sr = new STEPReader (file);
-      Model3 model = sr.Load ();
-
-      var lines = File.ReadAllLines ($"W:\\STEP\\NOTES\\{name}.txt");
-      int cEnts = lines[0][5..].ToInt ();
-      if (model.Ents.Count != cEnts) Console.Write (" ***ENTS***");
-      var b0 = lines[1][6..].Split ('x').Select (int.Parse).Order ();
-
-      var b = model.Bound.DiagVector;
-      int[] b1 = [b.X.RoundN (), b.Y.RoundN (), b.Z.RoundN ()];
-      b1 = [.. b1.Order ()];
-      if (!b0.SequenceEqual (b1)) {
-         Console.WriteLine ();
-         Console.WriteLine ($"  {b0.ToCSV ()}");
-         Console.WriteLine ($"  {b1.ToCSV ()}");
-         Console.ReadKey ();
-      }
-   }
-
-   static void CompareDisjoint (string name) {
-      // Load the sheet metal model      
-      var file = $"W:\\STEP\\{name}.stp";
-      var sr = new STEPReader (file);
-      Model3 model = sr.Load ();
-
-      try {
-         var tup1 = new SheetMetalizer (model).Process ();
-         if (tup1.IsErr) {
-            Move (name, "THICKEN");
-            WriteY (tup1.Error.ToString ());
-            return;
-         }
-         var shmodel = tup1.Value;
-
-         var lines = File.ReadAllLines ($"W:\\STEP\\NOTES\\{name}.txt");
-         int cEnts = lines[0][5..].ToInt (), cFlat = lines[1][5..].ToInt (), cFlex = lines[2][5..].ToInt ();
-         double fThick = lines[3][5..].ToDouble ();
-         var b0 = lines[4][6..].Split ('x').Select (int.Parse).Order ();
-
-         bool bad = cEnts != model.Ents.Count;
-         bad |= shmodel.Ents.OfType<E3Flat> ().Count () != cFlat;
-         bad |= shmodel.Ents.OfType<E3Flex> ().Count () != cFlex;
-         var b = model.Bound.DiagVector;
-         int[] b1 = [b.X.RoundN (), b.Y.RoundN (), b.Z.RoundN ()];
-         b1 = [.. b1.Order ()];
-         bad |= !b0.SequenceEqual (b1);
-         if (bad) Console.Write (" **BAD** ");
-         else Console.Write (" .....");
-
-      } catch (Exception e) {
-         Move (name, "CRASH");
-         WriteY (e.Message);
-         return;
-      }
-      Console.WriteLine ();
-   }  
-
-   static void VerifyDwg (string name, Model3 shModel, Dwg2 dwg) {
-      var lines = File.ReadAllLines ($"W:\\STEP\\NOTES\\{name}.txt");
-      int cFlat = lines[0][6..].ToInt (), cFlex = lines[1][6..].ToInt (), cPoly = lines[2][6..].ToInt ();
-      double thick = lines[3][6..].ToDouble (), area = lines[4][6..].ToDouble ();
-
-      int cFlat2 = shModel.Ents.OfType<E3Flat> ().Count ();
-      int cFlex2 = shModel.Ents.OfType<E3Flex> ().Count ();
-      int cPoly2 = dwg.Ents.OfType<E2Poly> ().Count ();
-      double thick2 = shModel.Ents.OfType<E3Flat> ().First ().Thickness;
-      double area2 = dwg.Bound.Area;
-      if (cFlat != cFlat2 || cFlex != cFlex2 || cPoly != cPoly2) {
-         WriteY ("Ents Different");
-         Move (name, "ENTSDIFFERENT");
-         return;
-      }
-      if (!thick.EQ (thick2, 0.1) || !area.EQ (area2, area * 0.05)) {
-         Console.WriteLine ($"{thick} {thick2} {area} {area2}");
-         WriteY ("Area different");
-         Move (name, "SIZING");
-         return;
-     }
    }
 
    static void WriteY (string s) {
