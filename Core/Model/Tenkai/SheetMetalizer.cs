@@ -19,7 +19,6 @@ public class SheetMetalizer {
    // Properties ---------------------------------------------------------------
    /// <summary>Converts the surface model to a sheet-metal model</summary>
    public Result<Model3, EResult> Process () {
-      Model.Ents.ForEach (a => a.IsTranslucent = true);
       if (ComputeBaseplane () is not SMFlatData tpBase) return EResult.CantFindBaseplane;
       if (Thickness is < 0.0999999 or > 25.4000001) return EResult.InvalidThickness;
 
@@ -39,6 +38,8 @@ public class SheetMetalizer {
       } catch (Exception) {
          return EResult.CantSheetMetalize;
       }
+
+      if (IsComponent ()) return EResult.NotSheetMetalModel;
       return ShModel;
    }
 
@@ -103,6 +104,15 @@ public class SheetMetalizer {
       if (pdef1.Dist (center) > pdef0.Dist (center))
          (plane0, pair, pdef0, pdef1) = (pair, plane0, pdef1, pdef0);
       return new (this, null, plane0, pdef0, pair);
+   }
+
+   // Is this a component (not a sheet metal model)
+   bool IsComponent () {
+      if (ShModel.Ents.Any (a => a is E3Flex)) return false;
+      var flat = (E3Flat)ShModel.Ents[0];
+      var bound = flat.Shape[0].GetBound ();
+      if (bound.Width < 24 && bound.Height < 24) return true;
+      return false;
    }
 
    // Helper used in the ComputeBasePlane routine above to implement the step 5 of the 

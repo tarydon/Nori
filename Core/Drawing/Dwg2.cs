@@ -114,6 +114,11 @@ public partial class Dwg2 {
    public IReadOnlyList<DimStyle2> DimStyles => mDimStyles ?? [];
    List<DimStyle2>? mDimStyles;
 
+   /// <summary>The set of named properties for this Model3</summary>
+   public IReadOnlyDictionary<string, string> Props => mProps ?? sNoProps;
+   static readonly Dictionary<string, string> sNoProps = [];
+   Dictionary<string, string>? mProps;
+
    /// <summary>List of styles in the drawing</summary>
    /// New blocks are added by calling Add(Style2)
    public IReadOnlyList<Style2> Styles => mStyles ?? [];
@@ -217,6 +222,10 @@ public partial class Dwg2 {
       }
       Lib.Check (false, "Coding error");
    }
+
+   /// <summary>Sets or updates a particular property in the Props dictionary</summary>
+   public void SetProp (string name, string value)
+      => (mProps ??= [])[name] = value;
 
    /// <summary>Gets a block given the name (could return null if the name does not exist)</summary>
    public Block2? GetBlock (string name)

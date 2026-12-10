@@ -24,8 +24,20 @@ class Program {
          // if (name != "S06418") continue; 
          Console.Write ($"TEST {i + 1}. {name} ");
          // LoadAndCrash (name);
-         RegressionTest (name);
+         // RegressionTest (name);
+         GrabAssemblies (name);
          Console.WriteLine ();
+      }
+   }
+
+   static void GrabAssemblies (string name) {
+      try {
+         var file = $"W:\\STEP\\{name}.stp";
+         var sr = new STEPReader (file);
+         var model = sr.Load ();
+         if (model.Blocks.Count <= 1) Move (name, "PERFECT");
+      } catch {
+         Move (name, "CRASH");
       }
    }
 

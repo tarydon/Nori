@@ -66,7 +66,8 @@ public class Unfolder {
       }
 
       // Finally, run a DwgStitcher to stitch together all the open poly
-      new DwgStitcher (dwg).Process ();
+      new DwgStitcher (dwg, 1e-2).Process ();
+      dwg.SetProp ("THICKNESS", pose.Nodes.First ().Ent.Thickness.S6 ());
       return dwg;
    }
 

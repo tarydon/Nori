@@ -1,8 +1,8 @@
 ﻿using Nori;
 namespace STEPFlat;
 
-class SurfScene : Scene3 {
-   public SurfScene (Model3 model) : base (MainWindow.Bgrd, model.Bound, null) {
+class ModelScene : Scene3 {
+   public ModelScene (Model3 model) : base (MainWindow.Bgrd, model.Bound, null) {
       var gvn = new GroupVN ([TraceVN.It, new Model3VN (model)]);
       Root = gvn;
    }

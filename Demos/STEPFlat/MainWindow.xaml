@@ -13,8 +13,11 @@
             <MenuItem Name="mOpenFlux" Header="Open in _Flux"/>
             <MenuItem Name="mExit" Header="E_xit" />
          </MenuItem>
+         <MenuItem Header="_Edit">
+            <MenuItem Name="mIsolate" Header="Isolate"/>
+         </MenuItem>
       </Menu>
-      <TreeView DockPanel.Dock="Left" Name="mTree" BorderThickness="0"/>
+      <TreeView DockPanel.Dock="Left" Name="mTree" BorderThickness="0" Margin="0,0,8,0" />
       <Border Name="mContent"/>
    </DockPanel>
 </Window>
