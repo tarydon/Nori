@@ -57,11 +57,23 @@ public partial class MainWindow : Window {
                Lib.Trace (res1.Error);
             break;
          case Key.D2:
-            var shmodel = new SheetMetalizer (mModel).Process ().Value;
-            var dwg = new Unfolder (shmodel).Process ().Value;
-            var gvn = new GroupVN ([new Dwg2VN (dwg), new DwgFillVN (dwg), TraceVN.It]);
-            Lux.UIScene = new Scene2 (Color4.Gray (208), dwg.Bound.InflatedF (1.05), gvn);
-            mStatus.Text = dwg.Bound.ToString ();
+            var res2 = new SheetMetalizer (mModel).Process ();
+            if (res2.IsOk) {
+               var shmodel = res2.Value;
+               var res3 = new Unfolder (shmodel).Process ();
+               if (res3.IsOk) {
+                  var dwg = res3.Value;
+                  var gvn = new GroupVN ([new Dwg2VN (dwg), new DwgFillVN (dwg), TraceVN.It]);
+                  Lux.UIScene = new Scene2 (Color4.Gray (208), dwg.Bound.InflatedF (1.05), gvn);
+                  mStatus.Text = dwg.Bound.ToString ();
+               } else {
+                  Lib.Trace (res3.Error);
+                  break;
+               }
+            } else {
+               Lib.Trace (res2.Error);
+               break;
+            }
             break;
          case Key.Escape: Close (); break;
          case Key.Delete: (Lux.UIScene as STEPScene)?.DeleteSelected ();

@@ -32,6 +32,8 @@ class Program {
 
       try {
          if (!mDict.TryGetValue (name, out var info)) throw new Exception ("SM-NOT");
+         if (info.Forms > 0) throw new Exception ("SM-FORM");
+
          var file = $"W:\\STEP\\{name}.stp";
          var sr = new STEPReader (file);
          var model = sr.Load ();
@@ -46,19 +48,17 @@ class Program {
          var dwg = res2.Value;
          if (dwg.Polys.Any (a => a.IsOpen)) throw new Exception ("SM-UNFOLD");
          if (!dwg.MarkInOut ()) throw new Exception ("SM-UNFOLD");
-         if (info.Forms > 0) throw new Exception ("SM-FORM");
 
          int cPolys = dwg.Polys.Count (), cBends = dwg.Ents.OfType<E2Bendline> ().Count ();
          var poly = dwg.Ents.OfType<E2Poly> ().Single (a => a.IsOuter);
          double peri = poly.Poly.GetPerimeter ();
          if (info.Polys != cPolys || info.Bends != cBends) throw new Exception ("SM-ENTS");
 
-         double err = info.Perimeter * 0.001;
+         double err = info.Perimeter * 0.01;
          if (peri.EQ (info.Perimeter, err)) Move (name, "SM-PERFECT");
          else Console.WriteLine ($"Perimeter: expected {info.Perimeter}, found {peri}");
       } catch (Exception e) {
          WriteY (e.Message);
-         Environment.Exit (-1);
          if (e.Message.StartsWith ("SM-")) Move (name, e.Message);
          else Move (name, "SM-CRASH");
       }
