@@ -116,8 +116,10 @@ public class SheetMetalizer {
       if (ShModel.Ents.Any (a => a is E3Flex)) return false;
       var flat = (E3Flat)ShModel.Ents[0];
       var bound = flat.Shape[0].GetBound ();
-      if (bound.Width < 24 && bound.Height < 24) return true;
-      return false;
+      if (bound.Width > 24 || bound.Height > 24) return false;
+      foreach (var shape in flat.Shape)
+         if (ShapeRecognizer.Recognize (shape).IsNone) return false;
+      return true; 
    }
 
    // Helper used in the ComputeBasePlane routine above to implement the step 5 of the 
@@ -314,11 +316,9 @@ class SMFlexData {
          pb.Begin (Flatten (con.Curves[0].Start), true);
          foreach (var curve in con.Curves) {
             if (curve is Line3 line) {
-               pb.Line (Flatten (line.End));
-               if (line.IsOverlap) pb.TagLastOverlap ();
+               pb.Line (Flatten (line.End), line.IsOverlap);
             } else if (curve is RevCurve3 rev && rev.Basis is Line3) {
-               pb.Line (Flatten (rev.End));
-               if (rev.IsOverlap) pb.TagLastOverlap ();
+               pb.Line (Flatten (rev.End), rev.IsOverlap);
             } else {
                pts.Clear (); curve.Discretize (pts, ETess.Medium);
                pts.Skip (1).ForEach (pt => pb.Line (Flatten (pt)));

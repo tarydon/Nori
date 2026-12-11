@@ -17,7 +17,7 @@ public readonly struct Seg {
    public override string ToString ()
       => IsArc
          ? $"ARC {A} .. {B}, {Center} {IsCCW}"
-         : $"LINE {A} .. {B}";
+         : $"LINE {A} .. {B}{(IsOverlap ? "*" : "")}";
 
    // Properties ---------------------------------------------------------------
    /// <summary>Start point of the segment</summary>

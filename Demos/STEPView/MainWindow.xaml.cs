@@ -26,6 +26,8 @@ public partial class MainWindow : Window {
       mLegend.Text = """
          G : GOOD
          B : BAD
+         N : SM-NOT
+         U : SM-THICKEN
          
          F : Open in Flux
          2 : Drawing
@@ -44,6 +46,8 @@ public partial class MainWindow : Window {
       switch (e.Key) {
          case Key.G: MoveTo ("GOOD"); break;
          case Key.B: MoveTo ("BAD"); break;
+         case Key.U: MoveTo ("SM-THICKEN"); break;
+         case Key.N: MoveTo ("SM-NOT"); break;
          case Key.F: DoOpenInFlux (); break;
 
          case Key.A: (Lux.UIScene as STEPScene)?.ToggleSelection (); break;
@@ -63,8 +67,7 @@ public partial class MainWindow : Window {
                var res3 = new Unfolder (shmodel).Process ();
                if (res3.IsOk) {
                   var dwg = res3.Value;
-                  var gvn = new GroupVN ([new Dwg2VN (dwg), new DwgFillVN (dwg), TraceVN.It]);
-                  Lux.UIScene = new Scene2 (Color4.Gray (208), dwg.Bound.InflatedF (1.05), gvn);
+                  Lux.UIScene = new DwgScene (dwg);
                   mStatus.Text = dwg.Bound.ToString ();
                } else {
                   Lib.Trace (res3.Error);
@@ -177,6 +180,7 @@ public partial class MainWindow : Window {
       TraceVN.HoldTime = 20;
       Lib.Tracer = TraceVN.Print;
       mList.SelectedIndex = 0;
+      Load ("W:\\STEP\\S00654.stp");
    }
 }
 
@@ -204,8 +208,15 @@ class STEPScene : Scene3 {
       Bound = mModel.Bound; ZoomExtents ();
    }
 
-   public override void Picked (object obj) {
-      base.Picked (obj);
+   void DumpFlex (E3Flex flex) {
+      foreach (var seg in flex.Shape[0].Segs)
+         Lib.Trace (seg);
+   }
+
+   public override void Picked (VNode node) {
+      base.Picked (node);
+      var obj = node.Obj;
+      if (obj is E3Flex flex) { DumpFlex (flex); return; }
       if (obj is E3Surface ent) {
          var raw = CurlWriter.SaveToByteArray (obj);
          var str = Encoding.UTF8.GetString (raw);

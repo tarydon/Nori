@@ -17,9 +17,9 @@ public class PolyBuild {
       return this;
    }
 
-   public PolyBuild Line (Point2 end) {
+   public PolyBuild Line (Point2 end, bool tagOverlap = false) {
       CheckBegan ();
-      if (mCleanup) {
+      if (mCleanup && !tagOverlap) {
          int n = mPts.Count;
          Point2 prev = mPts[n - 1];
          // Check if the point we're trying to add is a duplicate
@@ -35,7 +35,8 @@ public class PolyBuild {
             }
          }
       }
-      mPts.Add (end); 
+      mPts.Add (end);
+      if (tagOverlap) TagLastOverlap ();
       return this;
    }
 
