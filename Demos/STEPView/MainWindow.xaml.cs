@@ -48,13 +48,18 @@ public partial class MainWindow : Window {
 
          case Key.A: (Lux.UIScene as STEPScene)?.ToggleSelection (); break;
          case Key.D3:
-            var shmodel0 = new SheetMetalizer (mModel).Process ().Value;
-            Lux.UIScene = new Scene3 (Color4.Gray (208), shmodel0.Bound, new Model3VN (shmodel0));
+            var res1 = new SheetMetalizer (mModel).Process ();
+            if (res1.IsOk) {
+               var shmodel0 = res1.Value;
+               Lux.UIScene = new STEPScene (shmodel0, false);
+               Lib.Trace ("Sheet-metalized");
+            } else
+               Lib.Trace (res1.Error);
             break;
          case Key.D2:
             var shmodel = new SheetMetalizer (mModel).Process ().Value;
             var dwg = new Unfolder (shmodel).Process ().Value;
-            var gvn = new GroupVN ([new Dwg2VN (dwg), new DwgFillVN (dwg)]);
+            var gvn = new GroupVN ([new Dwg2VN (dwg), new DwgFillVN (dwg), TraceVN.It]);
             Lux.UIScene = new Scene2 (Color4.Gray (208), dwg.Bound.InflatedF (1.05), gvn);
             mStatus.Text = dwg.Bound.ToString ();
             break;

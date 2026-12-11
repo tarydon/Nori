@@ -37,8 +37,11 @@ public class SheetMetalizer {
          }
       } catch (Exception) {
          return EResult.CantSheetMetalize;
+      } finally {
+         // Before leaving, unmark all the 'overlap' bits we have set. This is necessary
+         // if we want to be able to run the SheetMetalizer again
+         mOverlaps.ForEach (a => a.IsOverlap = false);
       }
-
       if (IsComponent ()) return EResult.NotSheetMetalModel;
       return ShModel;
    }
@@ -49,11 +52,12 @@ public class SheetMetalizer {
    // surfaces, we need to mark both of them as IsOverlap)
    internal void MarkOverlaps (E3Surface s1, E3Surface s2) {
       if (!Model.GetSharedEdges (s1, s2, TmpEdges)) Lib.Suspicious ();
-      TmpEdges.ForEach (a => a.IsOverlap = true);
+      TmpEdges.ForEach (a => a.IsOverlap = true); mOverlaps.AddRange (TmpEdges);
       (s1 as E3Plane)?.Polys = default;
       (s2 as E3Plane)?.Polys = default;
    }
    internal List<Curve3> TmpEdges = [];
+   List<Curve3> mOverlaps = [];
 
    // Starting step of the sheet-metalization - we pick a suitable baseplane. 
    // The 'baseplane' is a potential E3Flat that we will build from a pair of planes that are similar,
@@ -120,7 +124,8 @@ public class SheetMetalizer {
    internal E3Plane PickBetterPair (E3Plane plane0, E3Plane planeA, E3Plane planeB) {
       Poly p0 = plane0.Contours[0].Flatten (plane0.FromXfm);
       Bound2 b0 = p0.GetBound ();
-      Poly pa = planeA.Contours[0].Flatten (plane0.FromXfm), pb = planeB.Contours[0].Flatten (plane0.FromXfm);
+      Poly pa = planeA.Contours[0].Flatten (plane0.FromXfm, ignoreZ:true), 
+           pb = planeB.Contours[0].Flatten (plane0.FromXfm, ignoreZ:true);
       Bound2 ba = b0 + pa.GetBound (), bb = b0 + pb.GetBound ();
       return ba.Area < bb.Area ? planeA : planeB;
    }
@@ -259,7 +264,7 @@ class SMFlexData {
    /// definitely have a parent E3Flat (and 'parent' is the pointer to the SMFlatData from which 
    /// that flat is built)
    public SMFlexData (SheetMetalizer owner, SMFlatData parent, E3Cylinder c0, E3Cylinder c1) {
-      mOwner = owner; mParent = parent; mCyl0 = c0; mCyl1 = c1;
+      mOwner = owner; mParent = parent; Cyl0 = c0; Cyl1 = c1;
       owner.Used.Add (c0); owner.Used.Add (c1);
    }
 
@@ -271,16 +276,16 @@ class SMFlexData {
    /// - Y is the distance along the midpoint axis of the flex (where the Spine lies), 
    ///   exactly mid-way between the inner and outer cylinders. Y=0 corresponds to the
    ///   common line with the parent plane (this line also passes through csFlex.Org),
-   ///   and +Y is along the spine curve (so Y goes to a maximum of Rmid * Theta, where
+   ///   and +Y is along the spi5ne curve (so Y goes to a maximum of Rmid * Theta, where
    ///   Rmid is the mid-point radius, and Theta is the angular span of the cylinder as it
    ///   wraps around the center axis
    public E3Flex GetFlex () {
       if (mFlex != null) return mFlex;
-      GetFlexCS (out var csFlex, out var xfmProj, out var upward);
+      GetFlexCS (out var csFlex, out var xfmProj, out var zSign, out var upward);
 
       List<Poly> trims = [];
-      double radius = (mCyl0.Radius + mCyl1.Radius) / 2, angSpan = Lib.HalfPI;
-      var cylinder = mCyl0.Radius > mCyl1.Radius ? mCyl0 : mCyl1;
+      double radius = (Cyl0.Radius + Cyl1.Radius) / 2, angSpan = Lib.HalfPI;
+      var cylinder = Cyl0.Radius > Cyl1.Radius ? Cyl0 : Cyl1;
       List<Point3> pts = ListPool<Point3>.Borrow ();
       try {
          // Compute the angular span with the outer contour. If we have computed our
@@ -323,7 +328,7 @@ class SMFlexData {
 
       Point2 Flatten (Point3 pt) {
          pt *= xfmProj;
-         return new (pt.Z, radius * Math.Atan2 (pt.Y, pt.X));
+         return new (pt.Z * zSign, radius * Math.Atan2 (pt.Y, pt.X));
       }
    }
    E3Flex? mFlex;
@@ -334,15 +339,15 @@ class SMFlexData {
    /// the flats later (we just build SMFlatData and add those to the queue, and E3Flats will get built
    /// from those later)
    public void GatherNeighbors (Queue<SMFlatData> todo) {
-      var set0 = GetLeewardPlanes (mCyl0); var set1 = GetLeewardPlanes (mCyl1);
+      var set0 = GetLeewardPlanes (Cyl0); var set1 = GetLeewardPlanes (Cyl1);
       for (int i = 0; i < set0.Count; i++) {
          E3Plane plane0 = set0[i];
          var pdef = new PlaneDef (plane0.CS);
          int n = GetPair (set1, plane0, in pdef);
          if (n != -1) {
             E3Plane plane1 = set1[n];
-            mOwner.MarkOverlaps (mCyl0, plane0);
-            mOwner.MarkOverlaps (mCyl1, plane1);
+            mOwner.MarkOverlaps (Cyl0, plane0);
+            mOwner.MarkOverlaps (Cyl1, plane1);
             // It's possible we have already visited and converted this plane0-plane1 to a E3Flat.
             // If so, don't queue up a SMFlatData for processing. Note that we still don't eliminate
             // these 'already-visited' planes early, since we still need to do the MarkOverlaps call
@@ -353,6 +358,9 @@ class SMFlexData {
          }
       }
    }
+
+   // Properties ---------------------------------------------------------------
+   public readonly E3Cylinder Cyl0, Cyl1;
 
    // Implementation -----------------------------------------------------------
    // Gathers the list of planes that could be connecting to this cylinder
@@ -431,12 +439,12 @@ class SMFlexData {
    //   local Z. Then, the Z coordinate in this projection is directly the X value in the Flex's
    //   local trimming space, and the Radius*Atan2(Y,X) is the Y value in the Flex's local trimming
    //   space (where Radius is the mean radius between the two cylinders).
-   bool GetFlexCS (out CoordSystem csFlex, out Matrix3 xfmProj, out bool upward) {
+   bool GetFlexCS (out CoordSystem csFlex, out Matrix3 xfmProj, out double zSign, out bool upward) {
       var model = mOwner.Model;
       var plane0 = mParent.Plane0;
-      csFlex = CoordSystem.World; xfmProj = Matrix3.Identity; upward = true;
-      if (!GetSharedLine (plane0, mCyl0, out var line0)) return false;
-      if (!GetSharedLine (mParent.Plane1, mCyl1, out var line1)) return false;
+      csFlex = CoordSystem.World; xfmProj = Matrix3.Identity; upward = true; zSign = 1;
+      if (!GetSharedLine (plane0, Cyl0, out var line0)) return false;
+      if (!GetSharedLine (mParent.Plane1, Cyl1, out var line1)) return false;
 
       // Let's try to gather the components of the flex coordinate system
       Point3 side0 = line0.Midpoint, side1 = side0.SnappedToLine (line1.Start, line1.End);
@@ -444,7 +452,7 @@ class SMFlexData {
       Vector3 csVecX = (line0.Start - line0.End).Normalized (), csVecZ = plane0.CS.VecZ, csVecY = csVecZ * csVecX;
 
       // Let's see if the cylinder mass lies on the +Y side of this proposed coordinate system
-      var (outer, inner) = (mCyl0, mCyl1);
+      var (outer, inner) = (Cyl0, Cyl1);
       if (outer.Radius < inner.Radius) (outer, inner) = (inner, outer);
       var pts = ListPool<Point3>.Borrow ();
       try {
@@ -459,17 +467,14 @@ class SMFlexData {
          bound = new (pts.Select (pdef.SignedDist));
          if (bound.Mid < 0) upward = false;
 
-         // Compute a projection in which the cylinder winds CCW around the axis, with 0 at
+         // Compute a projection in which the cylinder winds CCW around the Z axis, with 0 at
          // the shared line with the parent plane, and +ve going into the flex. We'll use this to 
          // get the correct parametrization of the E3Flex trimming curve
          Point3 projOrg = csOrg.SnappedToLine (outer.CS.Org, outer.CS.Org + outer.CS.VecZ);
          Vector3 projVecX = (csOrg - projOrg).Normalized (), projVecZ = outer.CS.VecZ, projVecY = projVecZ * projVecX;
-         if (projVecY.Opposing (csVecY)) projVecY = -projVecY;
+         zSign = csVecX.ClearlyOpposing (outer.CS.VecZ) ? -1 : 1;
+         if (projVecY.ClearlyOpposing (csVecY)) { projVecY = -projVecY; zSign = -zSign; }
          csFlex = new (csOrg, csVecX, csVecY);
-
-         Point3 fOrg = csOrg.SnappedToLine (outer.CS.Org, outer.CS.Org + outer.CS.VecZ);
-         Vector3 fVecX = (csOrg - projOrg).Normalized (), fVecZ = outer.CS.VecZ, fVecY = projVecZ * projVecX;
-         if (projVecY.Opposing (csVecY)) projVecY = -projVecY;
          xfmProj = Matrix3.From (new (projOrg, projVecX, projVecY));
       } finally {
          ListPool<Point3>.Return (pts);
@@ -479,7 +484,6 @@ class SMFlexData {
 
    // Private data -------------------------------------------------------------
    readonly SheetMetalizer mOwner;
-   readonly E3Cylinder mCyl0, mCyl1;
    readonly SMFlatData mParent;
 }
 #endregion

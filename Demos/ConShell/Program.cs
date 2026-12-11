@@ -29,35 +29,38 @@ class Program {
 
    static void ProcessSheetMetal (string name) {
       LoadSMDict ();
-      if (!mDict.TryGetValue (name, out var info)) Move (name, "SM-NOT");
 
       try {
+         if (!mDict.TryGetValue (name, out var info)) throw new Exception ("SM-NOT");
          var file = $"W:\\STEP\\{name}.stp";
          var sr = new STEPReader (file);
          var model = sr.Load ();
          var res1 = new SheetMetalizer (model).Process ();
-         if (res1.IsErr) { Move (name, "SM-THICKEN"); return; }
+         if (res1.IsErr) throw new Exception ("SM-THICKEN");
          var shmodel = res1.Value;
-         if (shmodel.Ents.OfType<E3Flat> ().Count () != info.Planes) { Move (name, "SM-ENTS"); return; }
-         if (shmodel.Ents.OfType<E3Flex> ().Count () != info.Flexes) { Move (name, "SM-ENTS"); return; }
+         if (shmodel.Ents.OfType<E3Flat> ().Count () != info.Planes) throw new Exception ("SM-ENTS");
+         if (shmodel.Ents.OfType<E3Flex> ().Count () != info.Flexes) throw new Exception ("SM-ENTS");
 
          var res2 = new Unfolder (shmodel).Process ();
-         if (res2.IsErr) { Move (name, "SM-UNFOLD"); return; }
+         if (res2.IsErr) throw new Exception ("SM-UNFOLD");
          var dwg = res2.Value;
-         if (dwg.Polys.Any (a => a.IsOpen)) { Move (name, "SM-UNFOLD"); return; }
-         if (!dwg.MarkInOut ()) { Move (name, "SM-UNFOLD"); return; }
-         if (info.Forms > 0) { Move (name, "SM-FORM"); return; }
+         if (dwg.Polys.Any (a => a.IsOpen)) throw new Exception ("SM-UNFOLD");
+         if (!dwg.MarkInOut ()) throw new Exception ("SM-UNFOLD");
+         if (info.Forms > 0) throw new Exception ("SM-FORM");
 
          int cPolys = dwg.Polys.Count (), cBends = dwg.Ents.OfType<E2Bendline> ().Count ();
          var poly = dwg.Ents.OfType<E2Poly> ().Single (a => a.IsOuter);
          double peri = poly.Poly.GetPerimeter ();
-         if (info.Polys != cPolys || info.Bends != cBends) { Move (name, "SM-ENTS"); return; }
+         if (info.Polys != cPolys || info.Bends != cBends) throw new Exception ("SM-ENTS");
 
          double err = info.Perimeter * 0.001;
          if (peri.EQ (info.Perimeter, err)) Move (name, "SM-PERFECT");
-         Console.Write ($" {info.Perimeter} {peri.Round (3)}");
-      } catch {
-         Move (name, "SM-CRASH");
+         else Console.WriteLine ($"Perimeter: expected {info.Perimeter}, found {peri}");
+      } catch (Exception e) {
+         WriteY (e.Message);
+         Environment.Exit (-1);
+         if (e.Message.StartsWith ("SM-")) Move (name, e.Message);
+         else Move (name, "SM-CRASH");
       }
    }
 

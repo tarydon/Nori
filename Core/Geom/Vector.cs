@@ -153,6 +153,18 @@ public readonly struct Vector3 : IEQuable<Vector3> {
    /// <summary>A vector3 whose components are the absolute values</summary>
    public Vector3 Abs () => new (Math.Abs (X), Math.Abs (Y), Math.Abs (Z));
 
+   /// <summary>
+   /// Returns true if the two vectors are opposing each other
+   /// </summary>
+   /// This does an additional check that the given vectors are either exactly parallel,
+   /// or exactly anti-parallel
+   public bool ClearlyOpposing (Vector3 b) {
+      double v = Dot (b);
+      if (v < -0.9999) return true;
+      if (v > 0.9999) return false;
+      throw new Exception ("Two vectors not parallel/antiparallel passed to ClearlyOpposing");
+   }
+
    /// <summary>Returns the cosine of the angle between this Vector3 and another</summary>
    public double CosineTo (Vector3 v2) {
       double n = X * v2.X + Y * v2.Y + Z * v2.Z, d = Length * v2.Length;

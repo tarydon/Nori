@@ -734,7 +734,7 @@ public class Contour3 {
    }
 
    /// <summary>Project the Contour3 into a</summary>
-   public Poly Flatten (Matrix3 xfm) {
+   public Poly Flatten (Matrix3 xfm, bool ignoreZ = false) {
       var pb = new PolyBuild ();
       pb.Begin (Xfm (mCurves[0].Start));
       foreach (var edge in mCurves) {
@@ -777,7 +777,7 @@ public class Contour3 {
       // Helpers ...........................................
       Point2 Xfm (Point3 pt) {
          pt *= xfm;
-         Lib.Check (pt.Z.IsZero (MAGIC_ContourFlatness), "Non-planar contour");
+         if (!ignoreZ) Lib.Check (pt.Z.IsZero (MAGIC_ContourFlatness), "Non-planar contour");
          return new (pt.X, pt.Y);
       }
    }
