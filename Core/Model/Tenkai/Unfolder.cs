@@ -66,10 +66,11 @@ public class Unfolder {
       }
 
       // Finally, run a DwgStitcher to stitch together all the open poly
-      new DwgStitcher (dwg, 1e-2).Process ();
+      new DwgStitcher (dwg, MAGIC_UnfoldStitch).Process ();
       dwg.SetProp ("THICKNESS", pose.Nodes.First ().Ent.Thickness.S6 ());
       return dwg;
    }
+   const double MAGIC_UnfoldStitch = 2e-2;
 
    // Implementation -----------------------------------------------------------
    // Adds a Poly into the drawing after projecting it into XY space with the given Xfm.
@@ -77,6 +78,8 @@ public class Unfolder {
    void AddPoly (Dwg2 dwg, Poly poly, Matrix3 xfm) {
       if (!poly.HasOverlaps) dwg.Add (poly * xfm);
       else {
+         // PERFORMANCE: Instead of building full drawing and then stitching it, use a builder that
+         // incrementally stitches segments
          foreach (var seg in poly.Segs) {
             if (seg.IsOverlap) continue;
             dwg.Add (seg.ToPoly () * xfm);

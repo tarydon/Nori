@@ -209,7 +209,14 @@ class STEPScene : Scene3 {
    }
 
    void DumpFlex (E3Flex flex) {
+      Lib.Trace ($"FLEX #{flex.Id}");
       foreach (var seg in flex.Shape[0].Segs)
+         Lib.Trace (seg);
+   }
+
+   void DumpFlat (E3Flat flat) {
+      Lib.Trace ($"FLAT #{flat.Id}");
+      foreach (var seg in flat.Shape[0].Segs)
          Lib.Trace (seg);
    }
 
@@ -217,6 +224,7 @@ class STEPScene : Scene3 {
       base.Picked (node);
       var obj = node.Obj;
       if (obj is E3Flex flex) { DumpFlex (flex); return; }
+      if (obj is E3Flat flat) { DumpFlat (flat); return; }
       if (obj is E3Surface ent) {
          var raw = CurlWriter.SaveToByteArray (obj);
          var str = Encoding.UTF8.GetString (raw);

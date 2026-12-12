@@ -13,6 +13,7 @@ class OpenNodeVN : VNode {
    public OpenNodeVN (Dwg2 dwg) {
       dwg.Polys.Where (a => a.IsOpen).ForEach (p => {
          mPt.Add (p.A); mPt.Add (p.B);
+         Lib.Trace ($"Open dist: {p.A.DistTo (p.B)}");
       });
    }
    List<Vec2F> mPt = [];
