@@ -363,7 +363,7 @@ public partial class STEPReader {
 
    (EKind Kind, int Index)[] Data = new (EKind, int)[128];
 
-   Dictionary<int, List<int>> ShapeReprRel = [];   // REMOVETHIS
+   Dictionary<int, List<int>> ShapeReprRel = [];
 
    // Private data -------------------------------------------------------------
    // This converts keywords like LINE, CIRCLE, PRODUCT etc to EType enumerations

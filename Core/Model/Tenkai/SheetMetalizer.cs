@@ -86,7 +86,7 @@ public class SheetMetalizer {
       var (area0, pdef0) = (plane0.OuterArea, new PlaneDef (plane0.CS));
       for (int i = 1; i < planes.Count; i++) {
          E3Plane plane1 = planes[i]; double area1 = plane1.OuterArea;
-         double err = Math.Max (EAREA, area0 * 0.001);
+         double err = Math.Max (EAREA, area0 * 0.01);
          if (!area0.EQ (area1, err)) break;
          double cos = plane0.CS.VecZ.CosineToAlreadyNormalized (plane1.CS.VecZ);
          if (!cos.EQ (-1, ECOS)) continue;
