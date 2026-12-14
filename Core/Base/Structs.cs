@@ -163,10 +163,8 @@ public readonly struct CoordSystem {
    /// <summary>Constructor to make a CoordSystem given the origin, X and Y axes</summary>
    public CoordSystem (Point3 org, Vector3 vecx, Vector3 vecy) {
       (Org, VecX, VecY) = (org, vecx.Normalized (), vecy.Normalized ());
-      if (!VecX.CosineToAlreadyNormalized (VecY).IsZero ()) {
-         Vector3 vecZ = VecX * VecY;
-         VecY = (vecZ * VecX).Normalized ();
-      }
+      if (!VecX.CosineToAlreadyNormalized (VecY).IsZero ())
+         throw new ArgumentException ("CoordSystem basis vectors are not orthogonal");
    }
 
    /// <summary>A new coordinate system that has only a shift of origin (alignment is the same as world)</summary>

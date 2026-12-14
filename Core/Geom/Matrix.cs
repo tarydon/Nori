@@ -350,17 +350,17 @@ public class Matrix3 : IEQuable<Matrix3> {
       if (IsIdentity)
          W.Write ("Ident"u8);
       else if (IsTranslation)
-         W.Write ("Trans(").Write (DX).Write (',').Write (DY).Write (',').Write (DZ).Write (')');
+         W.Write ("Trans("u8).Write (DX).Write (',').Write (DY).Write (',').Write (DZ).Write (')');
       else if (IsRotation) {
          var q = ToQuaternion ();
          var (v, ang) = (q.Axis, q.Angle.R2D ());
-         W.Write ("Rot(").Write (v.X).Write (',').Write (v.Y).Write (',').Write (v.Z).Write (',').Write (ang).Write (')');
+         W.Write ("Rot("u8).Write (v.X).Write (',').Write (v.Y).Write (',').Write (v.Z).Write (',').Write (ang).Write (')');
       } else {
-         W.Write ('(');
-         W.Write (M11).Write (',').Write (M12).Write (',').Write (M13).Write (" ,"u8);
-         W.Write (M21).Write (',').Write (M22).Write (',').Write (M23).Write (" ,"u8);
-         W.Write (M31).Write (',').Write (M32).Write (',').Write (M33).Write (" ,"u8);
-         W.Write (DX).Write (',').Write (DY).Write (',').Write (DZ).Write (')');
+         W.Write ('[');
+         W.Write (M11).Write (',').Write (M12).Write (',').Write (M13).Write (", "u8);
+         W.Write (M21).Write (',').Write (M22).Write (',').Write (M23).Write (", "u8);
+         W.Write (M31).Write (',').Write (M32).Write (',').Write (M33).Write (", "u8);
+         W.Write (DX).Write (',').Write (DY).Write (',').Write (DZ).Write (']');
       }
    }
 

@@ -63,7 +63,7 @@ class StructTests {
       try {
          var pd1 = new PlaneDef (Point3.Zero, new (1, 1, 1), new (2, 2, 2));
          throw new Exception ("Should not reach this line");
-      } catch (InvalidOperationException e) {
+      } catch (ArgumentException e) {
          e.Message.Is ("Cannot create a PlaneDef with 3 collinear points");
       }
       pd.Is ("PlaneDef:-0.707107,0.707107,0,0");
@@ -107,7 +107,7 @@ class StructTests {
       try {
          var c7 = new CoordSystem (Point3.Zero, new (1, 2, 3), new (4, 5, 6));
          throw new Exception ("Should not reach this line");
-      } catch (InvalidOperationException e) {
+      } catch (ArgumentException e) {
          e.Message.Is ("CoordSystem basis vectors are not orthogonal");
       }
    }

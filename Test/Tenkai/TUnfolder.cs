@@ -38,7 +38,7 @@ class TUnfolder {
    
    void Test (string file) {
       var sb = new StringBuilder ();
-      var model = new STEPReader (NT.File (file)).Load ();
+      var model = new STPReader (NT.File (file)).Load ();
       sb.Append ($"Surface model: {model.Ents.Count} surfaces, {S1 (model.Bound)}\n");
       var shModel = new SheetMetalizer (model).Process ().Value;
       int cFlats = shModel.Ents.Count (a => a is E3Flat);

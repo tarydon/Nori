@@ -97,7 +97,7 @@ class Matrix2Tests {
       (p1 * m9).Is ("(-8,12)"); (v1 * m9).Is ("<-3,5>");
 
       var m6 = (Matrix3)Matrix2.Translation (1, 2);
-      m6.Is ("[1,0,0, 0,1,0, 0,0,1, 1,2,0]");
+      m6.Is ("Trans(1,2,0)");
 
       var poly = Poly.Parse ("M0,0 Q10,10,-1");
       var m12 = Matrix2.Mirror ((15, 10), (15, 0));

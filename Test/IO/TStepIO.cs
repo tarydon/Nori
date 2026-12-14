@@ -8,7 +8,7 @@ namespace Nori.Testing;
 class StepTests {
    [Test (135, "Basic STEP file import test")]
    void Test1 () {
-      var sr = new STEPReader (NT.File ("STEP/S00178.stp"));
+      var sr = new STPReader (NT.File ("STEP/S00178.stp"));
       var model = sr.Load ();
       model.Bound.IsEmpty.IsFalse ();
       CurlWriter.Save (model, NT.TmpCurl, "S00178.stp");
@@ -27,7 +27,7 @@ class StepTests {
 
    [Test (184, "Import free curve from STEP file")]
    void Test2 () {
-      var sr = new STEPReader (NT.File ("STEP/5X-039.stp"));
+      var sr = new STPReader (NT.File ("STEP/5X-039.stp"));
       var model = sr.Load ();
 
       var sb = new StringBuilder (); List<Point3> pts = [];

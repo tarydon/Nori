@@ -4,8 +4,6 @@
     (E3Cylinder){
       Id:95
       Flags:FlipNormal,VLinear
-      Bound:12x0x11.69916@244.12157,693.82745,-992.76587
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -36,8 +34,6 @@
     (E3Cylinder){
       Id:123
       Flags:FlipNormal,VLinear
-      Bound:12x0x11.69916@200.37157,693.82745,-992.76587
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -68,8 +64,6 @@
     (E3Cylinder){
       Id:165
       Flags:VLinear
-      Bound:2x2x1@520.7416,711.32745,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -102,8 +96,6 @@
     (E3Plane){
       Id:235
       Flags:ULinear,VLinear
-      Bound:358.94x17.5x0@163.80156,695.82745,-1067.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -169,8 +161,6 @@
     (E3Plane){
       Id:259
       Flags:ULinear,VLinear
-      Bound:354.94x0x1@165.80156,713.32745,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -206,8 +196,6 @@
     (E3Cylinder){
       Id:284
       Flags:VLinear
-      Bound:2x2x1@163.80156,711.32745,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -246,8 +234,6 @@
     (E3Plane){
       Id:364
       Flags:ULinear,VLinear
-      Bound:17.5x281.0157x0@143.30156,410.97833,-1067.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -319,8 +305,6 @@
     (E3Plane){
       Id:422
       Flags:ULinear,VLinear
-      Bound:18x0x82.5@163.80156,407.97833,-1065.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -370,8 +354,6 @@
     (E3Plane){
       Id:480
       Flags:ULinear,VLinear
-      Bound:18x270.87524x0@163.80156,410.97833,-979.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -415,8 +397,6 @@
     (E3Plane){
       Id:511
       Flags:ULinear,VLinear
-      Bound:0x266.87524x1@181.80156,412.97833,-980.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -452,8 +432,6 @@
     (E3Plane){
       Id:551
       Flags:ULinear,VLinear
-      Bound:1x3x0@161.80156,681.8536,-982.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -489,8 +467,6 @@
     (E3Cylinder){
       Id:584
       Flags:FlipNormal,VLinear
-      Bound:1x281.0157x1@160.80156,410.97833,-1067.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -529,8 +505,6 @@
     (E3Plane){
       Id:641
       Flags:ULinear,VLinear
-      Bound:17.5x0x3@145.30156,691.994,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -592,8 +566,6 @@
     (E3Cylinder){
       Id:673
       Flags:VLinear
-      Bound:2x281.0157x2@160.80156,410.97833,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -632,8 +604,6 @@
     (E3Cylinder){
       Id:715
       Flags:FlipNormal,VLinear
-      Bound:1x1x82.5@162.80156,408.97833,-1065.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -672,8 +642,6 @@
     (E3Plane){
       Id:770
       Flags:ULinear,VLinear
-      Bound:18x3x0@161.80156,407.97833,-1065.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -735,8 +703,6 @@
     (E3Cylinder){
       Id:795
       Flags:VLinear
-      Bound:2x2x82.5@161.80156,407.97833,-1065.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -775,8 +741,6 @@
     (E3Cylinder){
       Id:837
       Flags:FlipNormal,VLinear
-      Bound:1x270.87524x1@162.80156,410.97833,-981.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -815,8 +779,6 @@
     (E3Cylinder){
       Id:870
       Flags:VLinear
-      Bound:2x270.87524x2@161.80156,410.97833,-981.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -855,8 +817,6 @@
     (E3Plane){
       Id:949
       Flags:ULinear,VLinear
-      Bound:0x282.84912x150.5@162.80156,409.97833,-1066.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -959,8 +919,6 @@
     (E3Cylinder){
       Id:969
       Flags:FlipNormal,VLinear
-      Bound:3.2x3.20001x0@150.45155,439.37833,-1067.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -991,8 +949,6 @@
     (E3Cylinder){
       Id:989
       Flags:FlipNormal,VLinear
-      Bound:3.2x3.19995x0@150.45155,672.3783,-1067.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1023,8 +979,6 @@
     (E3Plane){
       Id:1029
       Flags:ULinear,VLinear
-      Bound:18x0x3@161.80156,410.97833,-982.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1086,8 +1040,6 @@
     (E3Cylinder){
       Id:1047
       Flags:VLinear
-      Bound:2x2x1@179.80156,410.97833,-980.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1126,8 +1078,6 @@
     (E3Plane){
       Id:1080
       Flags:ULinear,VLinear
-      Bound:18x3x0@161.80156,407.97833,-982.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1189,8 +1139,6 @@
     (E3Cylinder){
       Id:1105
       Flags:VLinear
-      Bound:2x1x2@179.80156,407.97833,-984.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1229,8 +1177,6 @@
     (E3Plane){
       Id:1132
       Flags:ULinear,VLinear
-      Bound:18x0x82.5@163.80156,408.97833,-1065.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1280,8 +1226,6 @@
     (E3Plane){
       Id:1149
       Flags:ULinear,VLinear
-      Bound:0x1x78.5@181.80156,407.97833,-1063.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1317,8 +1261,6 @@
     (E3Cylinder){
       Id:1161
       Flags:VLinear
-      Bound:2x1x2@179.80156,407.97833,-1065.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1357,8 +1299,6 @@
     (E3Plane){
       Id:1194
       Flags:ULinear,VLinear
-      Bound:17.5x0x3@145.30156,410.97833,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1420,8 +1360,6 @@
     (E3Cylinder){
       Id:1219
       Flags:VLinear
-      Bound:2x2x1@143.30156,410.97833,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1460,8 +1398,6 @@
     (E3Plane){
       Id:1252
       Flags:ULinear,VLinear
-      Bound:17.5x281.0157x0@143.30156,410.97833,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1533,8 +1469,6 @@
     (E3Plane){
       Id:1269
       Flags:ULinear,VLinear
-      Bound:0x277.0157x1@143.30156,412.97833,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1570,8 +1504,6 @@
     (E3Cylinder){
       Id:1281
       Flags:VLinear
-      Bound:2x2x1@143.30156,689.994,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1610,8 +1542,6 @@
     (E3Plane){
       Id:1308
       Flags:ULinear,VLinear
-      Bound:18x270.87524x0@163.80156,410.97833,-980.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1661,8 +1591,6 @@
     (E3Plane){
       Id:1334
       Flags:ULinear,VLinear
-      Bound:18x0x2.5@161.80156,681.8536,-982.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1724,8 +1652,6 @@
     (E3Cylinder){
       Id:1346
       Flags:VLinear
-      Bound:2x2x1@179.80156,679.8536,-980.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1758,8 +1684,6 @@
     (E3Plane){
       Id:1403
       Flags:ULinear,VLinear
-      Bound:0x282.84912x150.5@161.80156,409.97833,-1066.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1862,8 +1786,6 @@
     (E3Plane){
       Id:1420
       Flags:ULinear,VLinear
-      Bound:1x0x64.5@161.80156,684.8536,-982.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1899,8 +1821,6 @@
     (E3Cylinder){
       Id:1437
       Flags:VLinear
-      Bound:1x2x2@161.80156,684.8536,-917.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1939,8 +1859,6 @@
     (E3Plane){
       Id:1485
       Flags:ULinear,VLinear
-      Bound:355.02695x8x0@164.7146,684.82745,-913.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -1982,8 +1900,6 @@
     (E3Plane){
       Id:1525
       Flags:ULinear,VLinear
-      Bound:2.70963x1x2.70959@361.55377,693.82745,-1052.0155
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2019,8 +1935,6 @@
     (E3Plane){
       Id:1565
       Flags:ULinear,VLinear
-      Bound:2.70963x1x2.70959@286.95877,693.82745,-1018.7815
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2056,8 +1970,6 @@
     (E3Plane){
       Id:1605
       Flags:ULinear,VLinear
-      Bound:2.70966x1x2.70966@320.19278,693.82745,-944.1866
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2093,8 +2005,6 @@
     (E3Plane){
       Id:1645
       Flags:ULinear,VLinear
-      Bound:2.70963x1x2.70966@394.78775,693.82745,-977.42053
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2130,8 +2040,6 @@
     (E3Plane){
       Id:1685
       Flags:ULinear,VLinear
-      Bound:2.50909x1x2.50903@374.5346,693.82745,-1044.9968
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2167,8 +2075,6 @@
     (E3Cylinder){
       Id:1709
       Flags:FlipNormal,VLinear
-      Bound:12.78034x1x7.01868@364.26337,693.82745,-1052.0155
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2207,8 +2113,6 @@
     (E3Plane){
       Id:1749
       Flags:ULinear,VLinear
-      Bound:2.50909x1x2.50916@293.97745,693.82745,-1031.5619
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2244,8 +2148,6 @@
     (E3Cylinder){
       Id:1773
       Flags:FlipNormal,VLinear
-      Bound:7.01868x1x12.7804@286.95877,693.82745,-1031.5619
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2284,8 +2186,6 @@
     (E3Plane){
       Id:1813
       Flags:ULinear,VLinear
-      Bound:2.50909x1x2.50909@307.41248,693.82745,-951.0047
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2321,8 +2221,6 @@
     (E3Cylinder){
       Id:1837
       Flags:FlipNormal,VLinear
-      Bound:12.7803x1x7.01868@307.41248,693.82745,-948.4956
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2361,8 +2259,6 @@
     (E3Plane){
       Id:1877
       Flags:ULinear,VLinear
-      Bound:2.50909x1x2.50909@387.96964,693.82745,-964.4397
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2398,8 +2294,6 @@
     (E3Cylinder){
       Id:1901
       Flags:FlipNormal,VLinear
-      Bound:7.01865x1x12.78034@390.47873,693.82745,-974.71094
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2438,8 +2332,6 @@
     (E3Plane){
       Id:2132
       Flags:ULinear,VLinear
-      Bound:358.94x0x151.5@163.80156,694.82745,-1066.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2724,8 +2616,6 @@
     (E3Cylinder){
       Id:2150
       Flags:FlipNormal,VLinear
-      Bound:65.0672x1x23.67554@322.90244,693.82745,-964.4397
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2764,8 +2654,6 @@
     (E3Cylinder){
       Id:2168
       Flags:FlipNormal,VLinear
-      Bound:23.67557x1x65.0672@286.246,693.82745,-1016.0719
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2804,8 +2692,6 @@
     (E3Cylinder){
       Id:2186
       Flags:FlipNormal,VLinear
-      Bound:23.67557x1x65.0672@374.5346,693.82745,-1042.4878
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2844,8 +2730,6 @@
     (E3Cylinder){
       Id:2204
       Flags:FlipNormal,VLinear
-      Bound:65.0672x1x23.67554@296.48654,693.82745,-1052.7283
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2884,8 +2768,6 @@
     (E3Plane){
       Id:2253
       Flags:ULinear,VLinear
-      Bound:0x17.5x3@163.80156,693.82745,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2947,8 +2829,6 @@
     (E3Cylinder){
       Id:2284
       Flags:FlipNormal,VLinear
-      Bound:1x1x149.5@162.80156,692.82745,-1065.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -2987,8 +2867,6 @@
     (E3Cylinder){
       Id:2316
       Flags:VLinear
-      Bound:2x1x2@520.7416,693.82745,-918.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3027,8 +2905,6 @@
     (E3Plane){
       Id:2340
       Flags:ULinear,VLinear
-      Bound:0x1x56.63@522.7416,693.82745,-975.1262
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3064,8 +2940,6 @@
     (E3Cylinder){
       Id:2372
       Flags:VLinear
-      Bound:2x1x2@520.7416,693.82745,-985.1262
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3104,8 +2978,6 @@
     (E3Plane){
       Id:2414
       Flags:ULinear,VLinear
-      Bound:0x17.5x83.37@522.7416,693.82745,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3167,8 +3039,6 @@
     (E3Cylinder){
       Id:2439
       Flags:VLinear
-      Bound:2x1x2@520.7416,693.82745,-977.1262
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3207,8 +3077,6 @@
     (E3Plane){
       Id:2463
       Flags:ULinear,VLinear
-      Bound:1x1x0@519.7416,693.82745,-916.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3244,8 +3112,6 @@
     (E3Cylinder){
       Id:2483
       Flags:FlipNormal,VLinear
-      Bound:3.00702x3.00702x0@448.23688,703.0739,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3276,8 +3142,6 @@
     (E3Cylinder){
       Id:2503
       Flags:FlipNormal,VLinear
-      Bound:3.007x3.00702x0@218.2111,703.0739,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3308,8 +3172,6 @@
     (E3Plane){
       Id:2527
       Flags:ULinear,VLinear
-      Bound:19.00119x1x0@501.7404,693.82745,-983.1262
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3345,8 +3207,6 @@
     (E3Plane){
       Id:2551
       Flags:ULinear,VLinear
-      Bound:19.00119x1x0@501.7404,693.82745,-977.1262
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3382,8 +3242,6 @@
     (E3Cylinder){
       Id:2573
       Flags:VLinear
-      Bound:358.94x2x2@163.80156,693.82745,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3422,8 +3280,6 @@
     (E3Cylinder){
       Id:2585
       Flags:FlipNormal,VLinear
-      Bound:358.94x1x1@163.80156,694.82745,-1067.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3462,8 +3318,6 @@
     (E3Plane){
       Id:2625
       Flags:ULinear,VLinear
-      Bound:355.02695x8x0@164.7146,684.82745,-912.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3499,8 +3353,6 @@
     (E3Cylinder){
       Id:2649
       Flags:VLinear
-      Bound:355.02695x2x2@164.7146,692.82745,-914.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3539,8 +3391,6 @@
     (E3Plane){
       Id:2724
       Flags:ULinear,VLinear
-      Bound:0x12x19.5@164.7146,682.82745,-915.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3628,8 +3478,6 @@
     (E3Cylinder){
       Id:2749
       Flags:FlipNormal,VLinear
-      Bound:355.02695x1x1@164.7146,692.82745,-914.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3668,8 +3516,6 @@
     (E3Plane){
       Id:2809
       Flags:ULinear,VLinear
-      Bound:0x12x20@519.7416,682.82745,-916.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3757,8 +3603,6 @@
     (E3Plane){
       Id:2826
       Flags:ULinear,VLinear
-      Bound:0x1x6@501.7404,693.82745,-983.1262
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3794,8 +3638,6 @@
     (E3Plane){
       Id:2846
       Flags:ULinear,VLinear
-      Bound:358.94x17.5x0@163.80156,695.82745,-1068.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3867,8 +3709,6 @@
     (E3Cylinder){
       Id:2866
       Flags:FlipNormal,VLinear
-      Bound:3.20001x0x3.20001@295.62808,693.82745,-953.34625
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3899,8 +3739,6 @@
     (E3Cylinder){
       Id:2886
       Flags:FlipNormal,VLinear
-      Bound:3.20001x0x3.20001@385.62808,693.82745,-953.34625
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3931,8 +3769,6 @@
     (E3Cylinder){
       Id:2906
       Flags:FlipNormal,VLinear
-      Bound:3.20001x0x3.19995@385.62808,693.82745,-1043.3462
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3963,8 +3799,6 @@
     (E3Cylinder){
       Id:2926
       Flags:FlipNormal,VLinear
-      Bound:3.20001x0x3.19995@295.62808,693.82745,-1043.3462
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -3995,8 +3829,6 @@
     (E3Cylinder){
       Id:2959
       Flags:VLinear
-      Bound:2x1x2@517.7416,682.82745,-896.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4035,8 +3867,6 @@
     (E3Cylinder){
       Id:3001
       Flags:VLinear
-      Bound:2x1x2@178.86205,682.82745,-896.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4075,8 +3905,6 @@
     (E3Cylinder){
       Id:3029
       Flags:FlipNormal,VLinear
-      Bound:4.5x0x4.5@487.49155,683.82745,-905.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4107,8 +3935,6 @@
     (E3Cylinder){
       Id:3057
       Flags:FlipNormal,VLinear
-      Bound:4.5x0x4.5@206.61205,683.82745,-905.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4139,8 +3965,6 @@
     (E3Cylinder){
       Id:3074
       Flags:FlipNormal,VLinear
-      Bound:355.02695x1x1@164.7146,683.82745,-912.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4179,8 +4003,6 @@
     (E3Plane){
       Id:3096
       Flags:ULinear,VLinear
-      Bound:336.87952x1x0@180.86205,682.82745,-894.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4216,8 +4038,6 @@
     (E3Cylinder){
       Id:3114
       Flags:VLinear
-      Bound:355.02695x2x2@164.7146,682.82745,-913.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4262,8 +4082,6 @@
     (E3Plane){
       Id:3140
       Flags:ULinear,VLinear
-      Bound:355.02695x0x17.5@164.7146,682.82745,-911.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4341,8 +4159,6 @@
     (E3Plane){
       Id:3157
       Flags:ULinear,VLinear
-      Bound:14.14745x1x0@164.7146,682.82745,-896.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4378,8 +4194,6 @@
     (E3Plane){
       Id:3178
       Flags:ULinear,VLinear
-      Bound:355.02695x0x17.5@164.7146,683.82745,-911.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4457,8 +4271,6 @@
     (E3Plane){
       Id:3243
       Flags:ULinear,VLinear
-      Bound:358.94x0x151.5@163.80156,693.82745,-1066.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4743,8 +4555,6 @@
     (E3Plane){
       Id:3265
       Flags:ULinear,VLinear
-      Bound:2.91304x7.97388x0@161.80156,686.8536,-915.9962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4806,8 +4616,6 @@
     (E3Cylinder){
       Id:3283
       Flags:VLinear
-      Bound:2x2x149.5@161.80156,692.82745,-1065.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4846,8 +4654,6 @@
     (E3Plane){
       Id:3297
       Flags:ULinear,VLinear
-      Bound:2x2.83344x0@161.80156,691.994,-1065.4962
-      Domain:Empty
       Contours:[
         {
           Curves:[
@@ -4896,4 +4702,5 @@
     }
   ]
   Bound:379.44x305.34912x174@143.30156,407.97833,-1068.4962
+  Flags:0
 }
