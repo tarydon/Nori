@@ -318,4 +318,18 @@ class PolyTests {
          poly.GetWinding ().Is (wind);
       }
    }
+
+   [Test (267, "Seg.GetBound with transform")]
+   void Test14 () {
+      // Bound under a transform must match the bound of the transformed poly
+      var p = Poly.Parse ("M0,0 H10 V3 Q8,5,1 H2 Q0,3,-1 Z");
+      Poly[] polys = [p, Poly.Circle (new (3, 2), 4), Poly.Parse ("M0,5Q0,-5,2"), Poly.Parse ("M0,5Q0,-5,-2"),
+                      Poly.Parse ("M-5,1Q-5,-1,1"), Poly.Parse ("M-5,1Q-5,-1,-1"), Poly.Parse ("M3,4Q4,3,-1"),
+                      Poly.Arc (Point2.Zero, 2, 0, -90.D2R (), true), Poly.Arc (Point2.Zero, 2, -0.9 * Math.PI, -0.4 * Math.PI, true)];
+      Matrix2[] xfms = [Matrix2.Identity, Matrix2.Rotation (0.7), Matrix2.Rotation (Lib.HalfPI), Matrix2.HMirror, Matrix2.VMirror,
+                        Matrix2.Rotation (2.3) * Matrix2.Scaling (1.5) * Matrix2.Translation (4, -2), Matrix2.HMirror * Matrix2.Rotation (-1.1)];
+      foreach (var poly in polys)
+         foreach (var xfm in xfms)
+            poly.GetBound (xfm).EQ ((poly * xfm).GetBound ()).IsTrue ();
+   }
 }
