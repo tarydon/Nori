@@ -174,20 +174,22 @@ public readonly struct Seg {
          // of the Bound code - we don't want to keep that routine as tight as possible
          cen *= xfm;
          double r = cen.DistTo (a);
-         bool ccw = (flags & Poly.EFlags.CCW) > 0;
-         double dAngle = (Vector2.XAxis * xfm).Heading;
-         double sa = cen.AngleTo (a) + dAngle, ea = cen.AngleTo (b) + dAngle;
-         for (int i = 0; i <= 4; i++) {
+         if ((flags & Poly.EFlags.Circle) != 0) return new (cen.X - r, cen.Y - r, cen.X + r, cen.Y + r);
+         bool ccw = ((flags & Poly.EFlags.CCW) > 0) ^ xfm.IsMirror;
+         double sa = cen.AngleTo (a), ea = cen.AngleTo (b);
+         if (sa < 0) { sa += Lib.TwoPI; ea += Lib.TwoPI; }
+         if (ccw && ea < sa) ea += Lib.TwoPI; else if (!ccw && ea > sa) ea -= Lib.TwoPI;
+         for (int i = 0; i < 4; i++) {
             double ang = i * Lib.HalfPI;
             bool include;
             if (ccw) {
-               // For a CCW segment, we have -180 < sa <= 180, and we have
+               // For a CCW segment, we have 0 <= sa < 2PI, and we have
                // ea > sa. So first adjust ang so that it is more than sa.
                if (ang < sa) ang += Lib.TwoPI;
                include = ang < ea;
             } else {
-               // For a CW segment, ea < sa, so we adjust ang so that it is less
-               // than ea and then check if it lies within range
+               // For a CW segment, ea < sa, so we adjust ang so that it is not
+               // more than sa and then check if it lies within range
                if (ang > sa) ang -= Lib.TwoPI;
                include = ang > ea;
             }
