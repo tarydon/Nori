@@ -9,6 +9,8 @@ namespace Nori;
 /// <summary>Ent2VN is the base class for all VNodes that render different types of Ent2</summary>
 public abstract class Ent2VN (Ent2 ent) : VNode (ent) {
    // Overrides ----------------------------------------------------------------
+   public override bool IsVisible => ent.Layer.IsVisible;
+
    public override void SetAttributes () {
       if (!ent.InBlock) {
          var layer = ent.Layer;

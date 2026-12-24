@@ -196,6 +196,9 @@ public abstract class VNode {
    public static VNode? SafeGet (int id) => mNodes.SafeGet (id);
 
    // Overrides ----------------------------------------------------------------
+   /// <summary>Whether this node and its subtree participate in rendering and picking</summary>
+   public virtual bool IsVisible => true;
+
    /// <summary>Specifies which attributes are inherited by children of this VNode</summary>
    public virtual ELuxAttr Bequeath => ELuxAttr.SColor | ELuxAttr.Xfm | ELuxAttr.TypeFace | ELuxAttr.BorderColor;
 
@@ -274,6 +277,7 @@ public abstract class VNode {
    // This is the core routine used to draw a VNode and the entire subtree of nodes
    // under it. So, call Scene.Root.Render() will draw the entire scene.
    internal void Render () {
+      if (!IsVisible) return;
       Lux.BeginNode (this);
       if (NoPicking && Lux.IsPicking) {
          if (mGeometryDirty) { Lux.Redraw (); }
