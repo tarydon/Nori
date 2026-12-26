@@ -120,7 +120,7 @@ public partial class Dwg2 {
    Dictionary<string, string>? mProps;
 
    /// <summary>List of styles in the drawing</summary>
-   /// New blocks are added by calling Add(Style2)
+   /// New styles are added by calling Add(Style2)
    public IReadOnlyList<Style2> Styles => mStyles ?? [];
    List<Style2>? mStyles;
 

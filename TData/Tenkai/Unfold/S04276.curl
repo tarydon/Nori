@@ -6,31 +6,7 @@
       Angle:60
       KFactor:0.5
       Radius:4.25
-      Pts:[ -1074.5,2.225295 -1319,2.225295 ]
-      Thickness:2.5
-    }
-    (E2Bendline){
-      Layer:0
-      Angle:60
-      KFactor:0.5
-      Radius:4.25
-      Pts:[ -1319,-32.761193 -1074.5,-32.761193 ]
-      Thickness:2.5
-    }
-    (E2Bendline){
-      Layer:0
-      Angle:60
-      KFactor:0.5
-      Radius:4.25
-      Pts:[ -1063.5,-32.761193 -255.5,-32.761193 ]
-      Thickness:2.5
-    }
-    (E2Bendline){
-      Layer:0
-      Angle:60
-      KFactor:0.5
-      Radius:4.25
-      Pts:[ -244.5,-32.761193 0,-32.761193 ]
+      Pts:[ -255.5,2.225295 -1063.5,2.225295 ]
       Thickness:2.5
     }
     (E2Bendline){
@@ -46,23 +22,31 @@
       Angle:60
       KFactor:0.5
       Radius:4.25
-      Pts:[ -255.5,2.225295 -1063.5,2.225295 ]
+      Pts:[ -244.5,-32.761193 0,-32.761193 ]
       Thickness:2.5
     }
     (E2Bendline){
       Layer:0
-      Angle:-60
+      Angle:60
       KFactor:0.5
       Radius:4.25
-      Pts:[ -1224.5,26.768407 -1319,26.768407 ]
+      Pts:[ -1063.5,-32.761193 -255.5,-32.761193 ]
       Thickness:2.5
     }
     (E2Bendline){
       Layer:0
-      Angle:-60
+      Angle:60
       KFactor:0.5
       Radius:4.25
-      Pts:[ 0,26.768407 -94.5,26.768407 ]
+      Pts:[ -1319,-32.761193 -1074.5,-32.761193 ]
+      Thickness:2.5
+    }
+    (E2Bendline){
+      Layer:0
+      Angle:60
+      KFactor:0.5
+      Radius:4.25
+      Pts:[ -1074.5,2.225295 -1319,2.225295 ]
       Thickness:2.5
     }
     (E2Bendline){
@@ -78,7 +62,23 @@
       Angle:-60
       KFactor:0.5
       Radius:4.25
-      Pts:[ -1213.5,-57.304305 -105.5,-57.304305 ]
+      Pts:[ 0,26.768407 -94.5,26.768407 ]
+      Thickness:2.5
+    }
+    (E2Bendline){
+      Layer:0
+      Angle:-60
+      KFactor:0.5
+      Radius:4.25
+      Pts:[ -1224.5,26.768407 -1319,26.768407 ]
+      Thickness:2.5
+    }
+    (E2Bendline){
+      Layer:0
+      Angle:-60
+      KFactor:0.5
+      Radius:4.25
+      Pts:[ -1319,-57.304305 -1224.5,-57.304305 ]
       Thickness:2.5
     }
     (E2Bendline){
@@ -94,7 +94,7 @@
       Angle:-60
       KFactor:0.5
       Radius:4.25
-      Pts:[ -1319,-57.304305 -1224.5,-57.304305 ]
+      Pts:[ -1213.5,-57.304305 -105.5,-57.304305 ]
       Thickness:2.5
     }
     (E2Poly){

@@ -8,7 +8,7 @@ namespace Nori.Testing;
 class StepTests {
    [Test (135, "Basic STEP file import test")]
    void Test1 () {
-      var sr = new STPReader (NT.File ("STEP/S00178.stp"));
+      var sr = new STEPReader (NT.File ("STEP/S00178.stp"));
       var model = sr.Load ();
       model.Bound.IsEmpty.IsFalse ();
       CurlWriter.Save (model, NT.TmpCurl, "S00178.stp");

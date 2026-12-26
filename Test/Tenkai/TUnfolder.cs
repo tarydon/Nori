@@ -38,7 +38,7 @@ class TUnfolder {
    
    void Test (string file) {
       var sb = new StringBuilder ();
-      var model = new STPReader (NT.File (file)).Load ();
+      var model = new STEPReader (NT.File (file)).Load ();
       sb.Append ($"Surface model: {model.Ents.Count} surfaces, {S1 (model.Bound)}\n");
       var shModel = new SheetMetalizer (model).Process ().Value;
       int cFlats = shModel.Ents.Count (a => a is E3Flat);
@@ -60,14 +60,19 @@ class TUnfolder {
    }
 
    static string S1 (Bound3 b) {
-      double dx = Math.Round (b.X.Length), dy = Math.Round (b.Y.Length), dz = Math.Round (b.Z.Length);
-      double x = Math.Round (b.X.Min), y = Math.Round (b.Y.Min), z = Math.Round (b.Z.Min);
+      string dx = S0 (b.X.Length), dy = S0 (b.Y.Length), dz = S0 (b.Z.Length);
+      string x = S0 (b.X.Min), y = S0 (b.Y.Min), z = S0 (b.Z.Min);
       return $"{dx}x{dy}x{dz}@{x},{y},{z}";
    }
 
    static string S1 (Bound2 b) {
-      double dx = Math.Round (b.X.Length), dy = Math.Round (b.Y.Length);
-      double x = Math.Round (b.X.Min), y = Math.Round (b.Y.Min);
-      return $"{dx}x{dy}@{x},{y}";
+      string dx = S0 (b.X.Length), dy = S0 (b.Y.Length);
+      string x = S0 (b.X.Min), y = S0 (b.Y.Min);
+      return $"{dx}x{dy}@{x},{y}".Replace ("-0,", "0,");
+   }
+
+   static string S0 (double d) {
+      string s = Math.Round (d).ToString ();
+      return s == "-0" ? "0" : s;
    }
 }

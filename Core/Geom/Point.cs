@@ -393,6 +393,10 @@ public readonly struct Point3 : IEquatable<Point3> {
    /// <summary>Returns a point translated by the given dx, dy</summary>
    public Point3 Moved (double dx, double dy, double dz) => new (X + dx, Y + dy, Z + dz);
 
+   /// <summary>
+   /// Returns the point with coordinates rounded off to 4 decimals
+   /// </summary>
+   public Point3 R4 () => new (X.R4 (), Y.R4 (), Z.R4 ());
    /// <summary>Returns the point with ordinates rounded off to 6 decimals</summary>
    public Point3 R6 () => new (X.R6 (), Y.R6 (), Z.R6 ());
 

@@ -218,8 +218,9 @@ public partial class Mesh3 {
    public void SaveTMesh (string file) {
       // Version, Vertex count, vertices
       StringBuilder sb = new ($"TMESH\n1\n{Vertex.Length}\n");
-      foreach (var (pos0, vec) in Vertex) {
+      foreach (var (pos0, vec0) in Vertex) {
          var pos = ((Point3)pos0).R6 ();
+         var vec = new Point3 ((float)vec0.X, (float)vec0.Y, (float)vec0.Z).R4 ();
          sb.Append ($"{pos.X},{pos.Y},{pos.Z},  {vec.X},{vec.Y},{vec.Z}\n");
       }
 

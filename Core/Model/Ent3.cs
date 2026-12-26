@@ -580,5 +580,12 @@ public class Block3 {
    public readonly static Block3 Empty = new ("EMPTY", CoordSystem.World, []);
 
    public override string ToString () => $"BLOCK '{Name}', {mEnts.Count} ents";
+
+   static Block3? ByName (IReadOnlyList<object> stack, string name) {
+      for (int i = stack.Count - 1; i >= 0; i--)
+         if (stack[i] is Model3 dwg) return dwg.GetBlock (name);
+      return null;
+   }
+
 }
 #endregion

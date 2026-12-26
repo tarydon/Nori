@@ -7,6 +7,7 @@ namespace Nori;
 
 #region class STEPReader ---------------------------------------------------------------------------
 /// <summary>STEP reader is used to load STEP files and make Model3 out of them</summary>
+[Obsolete]
 public partial class STPReader {
    // Constructors -------------------------------------------------------------
    /// <summary>Intialize a STEP reader given a filename</summary>
