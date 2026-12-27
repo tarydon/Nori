@@ -321,7 +321,7 @@ public abstract class E3Surface : Ent3 {
    public bool IsVLinear => Get (E3Flags.VLinear);
 
    /// <summary>Was the tessellation computed by a 'fast-tess' optimized algorithm?</summary>
-   public bool IsFastTess => Get (E3Flags.FastTess);
+   public bool IsFastTess { get => Get (E3Flags.FastTess); set => Set (E3Flags.FastTess, value); }
 
    /// <summary>The tessellation of the surface is computed on demand by BuildMesh (which can be overridden)</summary>
    [DebuggerBrowsable (DebuggerBrowsableState.Never)]
@@ -470,10 +470,10 @@ public abstract class E3CSSurface : E3Surface {
 
    // Methods ------------------------------------------------------------------
    // Several surfaces use the U value as a rotation about Z axis - this function
-   // computes that U axis value, and also rotates the input point by -U to bring it
-   // into the XZ plane
+   // computes that U axis value, and also optionally rotates the input point by -U
+   // to bring it into the XZ plane
    protected static double GetUAxis (ref Point3 pt, bool rotate = true) {
-      double u = Math.Atan2 (pt.Y, pt.X); if (u < -Lib.Epsilon) u += Lib.TwoPI;
+      double u = Math.Atan2 (pt.Y, pt.X); 
       if (rotate) pt = pt.Rotated (EAxis.Z, -u);
       return u;
    }

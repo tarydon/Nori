@@ -25,7 +25,7 @@ class SurfaceMesher (E3Surface surf) {
       }
       // Now we can use the 2D tessellator to compute the following:
       var uvs = pts.Select (mSurf.GetUV).ToList (); // Same as the set of pts, flattened to UV space
-      var tris = Lib.Tessellate (uvs, splits);  // The indices (taken 3 at a time) forming the tessellation in UV space
+      var tris = GetTriangulation (uvs, splits);
       pts.Clear ();
       for (int i = 0; i < uvs.Count; i++) {
          var uv = uvs[i];
@@ -64,6 +64,11 @@ class SurfaceMesher (E3Surface surf) {
 
    // Implementation -----------------------------------------------------------
    void AddTriangle (int a, int b, int c, int level) {
+      if (level >= MAXLEVEL) {
+         mTris.Add (a); mTris.Add (b); mTris.Add (c);
+         return;
+      }
+
       // Take each of the midpoints and see which one has the worst deviation,
       // that will be where we split
       Node na = mNodes[a], nb = mNodes[b], nc = mNodes[c];
@@ -71,29 +76,25 @@ class SurfaceMesher (E3Surface surf) {
       if (level == 0) {
          Vector3 va = (Vector3)(nb.UV - na.UV), vb = (Vector3)(nc.UV - nb.UV);
          double area = (va * vb).LengthSq;
-         if (area < Lib.Epsilon) return; 
+         if (area < Lib.Epsilon) return;
       }
       Point3 p3ab = mSurf.GetPoint (p2ab.X, p2ab.Y), p3bc = mSurf.GetPoint (p2bc.X, p2bc.Y), p3ca = mSurf.GetPoint (p2ca.X, p2ca.Y);
       double dab = Dist (p3ab, na.Pos, nb.Pos), dbc = Dist (p3bc, nb.Pos, nc.Pos), dca = Dist (p3ca, nc.Pos, na.Pos);
 
-      if (level < MAXLEVEL) {
-         if (dab > mTolerance && dbc > mTolerance && dca > mTolerance) {   // Split into 4 triangles
-            int ab = AddNode (p2ab, p3ab), bc = AddNode (p2bc, p3bc), ca = AddNode (p2ca, p3ca);
-            AddTriangle (a, ab, ca, level + 1); AddTriangle (b, bc, ab, level + 1); 
-            AddTriangle (c, ca, bc, level + 1); AddTriangle (ab, bc, ca, level + 1);
-         } else if (dab >= dbc && dab >= dca && dab > mTolerance) {   // Try splitting ab
-            int n = AddNode (p2ab, p3ab);
-            AddTriangle (a, n, c, level + 1); AddTriangle (n, b, c, level + 1);
-         } else if (dbc >= dab && dbc >= dca && dbc > mTolerance) {    // Try splitting bc
-            int n = AddNode (p2bc, p3bc);
-            AddTriangle (a, b, n, level + 1); AddTriangle (n, c, a, level + 1);
-         } else if (dca >= dab && dca >= dbc && dca > mTolerance) {    // Try splitting ca
-            int n = AddNode (p2ca, p3ca);
-            AddTriangle (a, b, n, level + 1); AddTriangle (n, b, c, level + 1);
-         } else {       // No splitting required, triangle is flat enough to add
-            mTris.Add (a); mTris.Add (b); mTris.Add (c);
-         }
-      } else {
+      if (dab > mTolerance && dbc > mTolerance && dca > mTolerance) {   // Split into 4 triangles
+         int ab = AddNode (p2ab, p3ab), bc = AddNode (p2bc, p3bc), ca = AddNode (p2ca, p3ca);
+         AddTriangle (a, ab, ca, level + 1); AddTriangle (b, bc, ab, level + 1);
+         AddTriangle (c, ca, bc, level + 1); AddTriangle (ab, bc, ca, level + 1);
+      } else if (dab >= dbc && dab >= dca && dab > mTolerance) {   // Try splitting ab
+         int n = AddNode (p2ab, p3ab);
+         AddTriangle (a, n, c, level + 1); AddTriangle (n, b, c, level + 1);
+      } else if (dbc >= dab && dbc >= dca && dbc > mTolerance) {    // Try splitting bc
+         int n = AddNode (p2bc, p3bc);
+         AddTriangle (a, b, n, level + 1); AddTriangle (n, c, a, level + 1);
+      } else if (dca >= dab && dca >= dbc && dca > mTolerance) {    // Try splitting ca
+         int n = AddNode (p2ca, p3ca);
+         AddTriangle (a, b, n, level + 1); AddTriangle (n, b, c, level + 1);
+      } else {       // No splitting required, triangle is flat enough to add
          mTris.Add (a); mTris.Add (b); mTris.Add (c);
       }
 
@@ -109,6 +110,66 @@ class SurfaceMesher (E3Surface surf) {
    }
    readonly Dictionary<Point2, int> mCache = new (new PointComparer (1e-6));
 
+   List<int> GetTriangulation (List<Point2> pts, List<int> splits) {
+      if (splits.Count == 2 && mSurf is E3Cylinder cyl) {
+         // We want to try and do a 'vertical bias' tessellation
+         List<int> tris = [];
+         if (VertTessellate (pts.AsSpan (), tris, cyl.IsNormalFlipped ? -1 : 1)) {
+            // If we're doing this simplified tessellation of a cylinder, we don't need any further
+            // subdivision of the output triangles, so set MAXLEVEL to -1 to disable any 
+            // subdivisions
+            MAXLEVEL = -1; mSurf.IsFastTess = true;
+            return tris;
+         }
+      }
+      return Lib.Tessellate (pts, splits);  // The indices (taken 3 at a time) forming the tessellation in UV space
+   }
+
+   // This does a 'vertically biased' triangulation of a simple CCW polygon
+   // without holes, sweeping from left to right. 
+   static bool VertTessellate (ReadOnlySpan<Point2> pts, List<int> tris, int sign) {
+      // Find the leftmost vertex, preferring the upper one
+      int left = 0, n = pts.Length;
+      if (pts[0].EQ (pts[n - 1])) n--;
+      for (int i = 1; i < n; i++) {
+         Point2 p = pts[i], q = pts[left];
+         if (p.X < q.X || (p.X == q.X && p.Y > q.Y)) left = i;
+      }
+
+      // Initialize the front
+      int t = left, b = left;
+      if (pts[Prev (left)].X < pts[Next (left)].X) t = Prev (left);
+      else b = Next (left);
+
+      // Sweep rightwards, preferring the leftmost candidate
+      for (int i = 0; i < n - 2; i++) {
+         int t0 = Prev (t), b1 = Next (b);
+         Point2 a = pts[t], c = pts[b];
+         bool top = pts[t0].X <= pts[b1].X;
+         int k = top ? t0 : b1;
+
+         // If obstructed, try advancing the opposite chain
+         if (!Valid (a, c, pts[k])) {
+            top = !top;
+            k = top ? t0 : b1;
+            if (!Valid (a, c, pts[k])) return false; 
+         }
+
+         tris.Add (t); tris.Add (b); tris.Add (k);
+         if (top) t = k; else b = k;
+      }
+      return true;
+
+      // Helpers ....................................................
+      int Prev (int i) => i == 0 ? n - 1 : i - 1;
+      int Next (int i) => i == n - 1 ? 0 : i + 1;
+
+      [MethodImpl (MethodImplOptions.AggressiveInlining)]
+      bool Valid (Point2 a, Point2 b, Point2 c) 
+         => sign * ((b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X)) > 0;
+   }
+
+   // Nested types -------------------------------------------------------------
    readonly struct Node (Point2 uv, Point3f pos, Vec3H normal) {
       public readonly Point2 UV = uv;
       public readonly Point3f Pos = pos;
@@ -119,7 +180,7 @@ class SurfaceMesher (E3Surface surf) {
    readonly List<Node> mNodes = [];
    readonly List<int> mTris = [];
    readonly List<int> mWires = [];
-   const int MAXLEVEL = 10;
+   int MAXLEVEL = 10;
    readonly E3Surface mSurf = surf;
    double mTolerance;
 }

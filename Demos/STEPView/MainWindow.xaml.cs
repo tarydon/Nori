@@ -123,16 +123,18 @@ public partial class MainWindow : Window {
       Lib.Whiteboard["FILENAME"] = Path.GetFileNameWithoutExtension (file);
       var sw = new Stopwatch ();
       var sr = new STEPReader (mFile = file);
-      sr.OnlyTheseFaces.Add (16161);
+      // sr.OnlyTheseFaces.Add (19487);
       sr.ColorBlocksRandom = true;
       var model = sr.Load ();
       var loadTime = sw.ElapsedMilliseconds;
       mModel = model;
+//      mModel.Ents.RemoveIf (a => a.Id != 19399);
 
       int tris = 0;
       foreach (var es in model.Ents.OfType<E3Surface> ())
          tris += es.Mesh.Triangle.Length / 3;
-      mModel.Ents.RemoveIf (a => a is E3Surface surf && surf.IsFastTess);
+  //    mModel.Ents.RemoveIf (a => a is E3Surface surf && surf.IsFastTess);
+   // mModel.Ents.RemoveIf (a => a is not E3Cylinder);
 
       Vector2 pan = Vector2.Zero;
       double xr = 0, zr = 0, zoom = 0;
@@ -191,7 +193,7 @@ public partial class MainWindow : Window {
 // -------------------------------------------------------------------------------------------------
 class STEPScene : Scene3 {
    public STEPScene (Model3 model, bool wireframe) {
-      BgrdColor = Color4.Gray (208);
+      BgrdColor = new Color4 (200, 170, 140);
       Bound = (mModel = model).Bound;
       mTessView = new (model);
       List<VNode> set = [new Model3VN (model), TraceVN.It, mTessView];
