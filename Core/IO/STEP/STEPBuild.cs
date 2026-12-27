@@ -113,7 +113,7 @@ public partial class STEPReader {
    double mScale = 1, mAngScale = 1, mFudge = 0.01;
    bool mMultiBody;
 
-   public List<int> OnlyTheseFaces = [];
+   public readonly List<int> OnlyTheseFaces = [];
 
    // Builds a face (surface), given a pointer to an ADVANCED_FACE. 
    Ent3 DoFace (int nFace) {

@@ -133,11 +133,8 @@ public partial class MainWindow : Window {
       foreach (var es in model.Ents.OfType<E3Surface> ())
          tris += es.Mesh.Triangle.Length / 3;
 
-      //mModel.Ents.RemoveIf (a => a is not E3NurbsSurface);
+      //mModel.Ents.RemoveIf (a => a is not E3Cylinder);
       //mModel.Ents.Where (a => a is E3Surface surf && surf.IsFastTess).ForEach (a => a.IsSelected = true);
-
-  //    mModel.Ents.RemoveIf (a => a is E3Surface surf && surf.IsFastTess);
-   // mModel.Ents.RemoveIf (a => a is not E3Cylinder);
 
       Vector2 pan = Vector2.Zero;
       double xr = 0, zr = 0, zoom = 0;

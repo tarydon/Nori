@@ -118,7 +118,7 @@ class SurfaceMesher (E3Surface surf) {
             // If we're doing this simplified tessellation of a cylinder, we don't need any further
             // subdivision of the output triangles, so set MAXLEVEL to -1 to disable any 
             // subdivisions
-            MAXLEVEL = -1; mSurf.IsFastTess = true;
+            MAXLEVEL = -1; mSurf.IsFastTess = true; mSurf.IsSelected = true;
             return tris;
          }
       }
