@@ -118,10 +118,12 @@ public partial class MainWindow : Window {
          Lib.Trace ($"File missing: {file}");
          return;
       }
+      E3Surface.MeshQuality = ETess.Coarse;
       TraceVN.It.Clear ();
       Lib.Whiteboard["FILENAME"] = Path.GetFileNameWithoutExtension (file);
       var sw = new Stopwatch ();
       var sr = new STEPReader (mFile = file);
+      sr.OnlyTheseFaces.Add (16161);
       sr.ColorBlocksRandom = true;
       var model = sr.Load ();
       var loadTime = sw.ElapsedMilliseconds;
@@ -130,6 +132,7 @@ public partial class MainWindow : Window {
       int tris = 0;
       foreach (var es in model.Ents.OfType<E3Surface> ())
          tris += es.Mesh.Triangle.Length / 3;
+      mModel.Ents.RemoveIf (a => a is E3Surface surf && surf.IsFastTess);
 
       Vector2 pan = Vector2.Zero;
       double xr = 0, zr = 0, zoom = 0;
@@ -145,11 +148,12 @@ public partial class MainWindow : Window {
 
       var dv = model.Bound.DiagVector;
       mStatus.Text = $"{dv.X.RoundN ()} x {dv.Y.RoundN ()} x {dv.Z.RoundN ()}";
-      sr.PrintAssembly ();
+      // sr.PrintAssembly ();
 
       foreach (var block in model.Blocks) 
          Lib.Trace ($" BLOCK '{block.Name}', {block.Ents.Count} ents");
-      Lib.Trace ($"Name: {model.Props.GetValueOrDefault ("NAME")}");
+      if (mModel.Props.GetValueOrDefault ("NAME") is { } s)
+         Lib.Trace ($"Name: {s}");
    }
    Model3 mModel = new ();
    string mFile = "";
@@ -180,7 +184,7 @@ public partial class MainWindow : Window {
       TraceVN.HoldTime = 20;
       Lib.Tracer = TraceVN.Print;
       mList.SelectedIndex = 0;
-      Load ("W:\\STEP\\S00654.stp");
+      //Load ("W:\\STEP\\S00654.stp");
    }
 }
 
@@ -189,7 +193,8 @@ class STEPScene : Scene3 {
    public STEPScene (Model3 model, bool wireframe) {
       BgrdColor = Color4.Gray (208);
       Bound = (mModel = model).Bound;
-      List<VNode> set = [new Model3VN (model), TraceVN.It];
+      mTessView = new (model);
+      List<VNode> set = [new Model3VN (model), TraceVN.It, mTessView];
       if (wireframe) set.Add (new TessViewer (model));
       Root = new GroupVN (set);
    }
@@ -248,17 +253,31 @@ class STEPScene : Scene3 {
 
          mSelected.ForEach (a => a.IsSelected = false); mSelected.Clear ();
          ent.IsSelected = true; mSelected.Add (ent);
+         mTessView.Ents = mSelected.OfType<E3Surface> ().ToArray ();
       }
    }
 
    readonly Model3 mModel;
    readonly List<Ent3> mSelected = [];
+   TessViewer mTessView;
 }
 
 // TessViewer --------------------------------------------------------------------------------------
 class TessViewer : VNode {
-   public TessViewer (Model3 model) {
-      foreach (var ec in model.Ents.OfType<E3Surface> ()) {
+   public TessViewer (Model3 model) : base (model) { }
+
+   public E3Surface[] Ents { set { mEnts = value; Redraw (); } }
+   E3Surface[] mEnts = [];
+   List<Vec3F> mWire = [];
+
+   public override void SetAttributes () {
+      Lux.Color = Color4.Gray (64);
+      Lux.LineWidth = 1f;
+   }
+
+   public override void Draw () {
+      mWire.Clear ();
+      foreach (var ec in mEnts) {
          var mesh = ec.Mesh;
          var nodes = mesh.Vertex;
          var tris = mesh.Triangle;
@@ -270,13 +289,6 @@ class TessViewer : VNode {
             }
          }
       }
+      Lux.Lines (mWire.AsSpan ());
    }
-   List<Vec3F> mWire = [];
-
-   public override void SetAttributes () {
-      Lux.Color = Color4.Gray (64);
-      Lux.LineWidth = 1f;
-   }
-
-   public override void Draw () => Lux.Lines (mWire.AsSpan ());
 }

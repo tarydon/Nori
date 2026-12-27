@@ -103,6 +103,11 @@ public class Model3 {
       }
    }
 
+   /// <summary>Gets a block given the name (could return null if the name does not exist)</summary>
+   public Block3? GetBlock (string name)
+      => (_blockMap ??= Blocks.ToDictionary (a => a.Name, StringComparer.OrdinalIgnoreCase)).GetValueOrDefault (name);
+   Dictionary<string, Block3>? _blockMap;
+
    /// <summary>Returns the 'neighbors' of the given entity (all entities that share a common edge)</summary>
    public IReadOnlyList<E3Surface> GetNeighbors (E3Surface ent) {
       if (_neighbors == null) {
@@ -192,6 +197,20 @@ public class Model3 {
    /// <summary>Sets or updates a particular property in the Props dictionary</summary>
    public void SetProp (string name, string value) 
       => (mProps ??= [])[name] = value;
+
+   public void SortBlocks () {
+      if (mBlocks == null) return;
+      HashSet<Block3> done = []; List<Block3> sorted = [];
+      foreach (var block in mBlocks) Visit (block); 
+
+      void Visit (Block3 block) {
+         if (!done.Add (block)) return;
+         foreach (var ent in block.Ents)
+            if (ent is E3Insert insert) Visit (insert.Block);
+         sorted.Add (block);
+      }
+      mBlocks = sorted;
+   }
 
    // Operators ----------------------------------------------------------------
    /// <summary>Returns a copy of the entire model transformed by the given matrix</summary>

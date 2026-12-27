@@ -89,9 +89,9 @@ class ModelSubScene : Scene3 {
    }
    Model3? mModel;
 
-   public override void Picked (object obj) {
+   public override void Picked (VNode node) {
       mModel!.Ents.ForEach (a => a.IsSelected = false);
-      if (obj is Ent3 ent) ent.IsSelected = true;
+      if (node.Obj is Ent3 ent) ent.IsSelected = true;
    }
 }
 

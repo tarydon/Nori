@@ -473,7 +473,7 @@ public abstract class E3CSSurface : E3Surface {
    // computes that U axis value, and also rotates the input point by -U to bring it
    // into the XZ plane
    protected static double GetUAxis (ref Point3 pt, bool rotate = true) {
-      double u = Math.Atan2 (pt.Y, pt.X); if (u < 0) u += Lib.TwoPI;
+      double u = Math.Atan2 (pt.Y, pt.X); if (u < -Lib.Epsilon) u += Lib.TwoPI;
       if (rotate) pt = pt.Rotated (EAxis.Z, -u);
       return u;
    }
@@ -583,7 +583,7 @@ public class Block3 {
 
    static Block3? ByName (IReadOnlyList<object> stack, string name) {
       for (int i = stack.Count - 1; i >= 0; i--)
-         if (stack[i] is Model3 dwg) return dwg.GetBlock (name);
+         if (stack[i] is Model3 model) return model.GetBlock (name);
       return null;
    }
 

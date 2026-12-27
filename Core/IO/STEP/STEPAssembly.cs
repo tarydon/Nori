@@ -131,6 +131,8 @@ public partial class STEPReader {
             mModel.Ents.Add (new E3Insert (kvp.Key, node.Block, Matrix3.Identity));
       }
 
+      mModel.CleanupBlocks ();
+      mModel.SortBlocks ();
       if (ColorBlocksRandom) 
          foreach (var block in mModel.Blocks)
             block.Color = Color4.RandomLight;

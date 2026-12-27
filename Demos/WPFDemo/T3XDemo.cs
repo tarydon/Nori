@@ -16,11 +16,11 @@ class T3XDemoScene : Scene3 {
    NormalVN mHairs = new ();
    Model3? mModel, mBlank;
 
-   public override void Picked (object obj) {
+   public override void Picked (VNode node) {
       if (mModel == null) return;
       if ((Hub.Keyboard.Modifiers & EKeyModifier.Shift) == 0)
          mModel.Ents.ForEach (a => a.IsSelected = false);
-      if (obj is E3Surface ent && mBlank != null) {
+      if (node.Obj is E3Surface ent && mBlank != null) {
          Lib.Trace ($"Picked: {ent.GetType ().Name} #{ent.Id}");
          ent.IsSelected = true;
          // mHairs.Surface = ent;

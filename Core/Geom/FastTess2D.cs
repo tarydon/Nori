@@ -61,7 +61,7 @@ public partial class FastTess2D : IBorrowable<FastTess2D> {
          var polys = new List<Poly> (splits.Count - 1);
          for (int i = 1; i < splits.Count; i++)
             polys.Add (Poly.Lines (pts[splits[i - 1]..splits[i]], true).Clean ());
-         
+
          // Add the polys and while doing it update the splits as Poly.Clean () in the
          // previous loop might have changed the point count for each contour. Also, the
          // points could have been reversed if the winding needed to be changed.

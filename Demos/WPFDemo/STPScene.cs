@@ -8,7 +8,7 @@ using Nori;
 
 class STPScene : Scene3 {
    public STPScene () {
-      var sr = new STPReader ("N:/TData/Step/S00178.stp");
+      var sr = new STEPReader ("N:/TData/Step/S00178.stp");
       mModel = sr.Load ();
  
       Lib.Tracer = TraceVN.Print;
@@ -18,10 +18,10 @@ class STPScene : Scene3 {
    }
    Model3 mModel;
 
-   public override void Picked (object obj) {
+   public override void Picked (VNode node) {
       var kbd = Hub.Keyboard;
       if (!kbd.IsShiftDown) mModel.Ents.ForEach (a => a.IsSelected = false);
-      if (obj is E3Surface ent) {
+      if (node.Obj is E3Surface ent) {
          Lib.Trace ($"Picked: {ent.GetType ().Name} #{ent.Id}");
          ent.IsSelected = true;
          if (kbd.IsCtrlDown)

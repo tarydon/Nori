@@ -22,7 +22,7 @@ public class Tester {
    }
 
    void Process (string file) {
-      var model = STPReader.Load (file);
+      var model = new STEPReader (file).Load ();
       var shmodel = new SheetMetalizer (model).Process ().Value;
       var dwg = new Unfolder (shmodel).Process ().Value;
    }

@@ -159,6 +159,35 @@ public class Matrix3 : IEQuable<Matrix3> {
       };
    }
 
+   /// <summary>Reads a Matrix3 from a UTFReader (used to load from Curl file)</summary>
+   /// There are several formats, as detailed in Matrix3.Write
+   public static Matrix3 Read (UTFReader R) {
+      char ch = (char)R.Peek ();
+      if (ch == 'I') { 
+         // Identity matrix
+         R.Match ("Ident"u8); return Identity; 
+      }
+      if (ch == 'T') {
+         // Pure translation matrix
+         R.Match ("Trans("u8);
+         R.Read (out double dx).Match (',').Read (out double dy).Match (',').Read (out double dz).Match (')');
+         return Translation (dx, dy, dz);
+      }
+      if (ch == 'R') {
+         // Pure rotation matrix
+         R.Match ("Rot("u8);
+         R.Read (out double x).Match (',').Read (out double y).Match (',').Read (out double z);
+         R.Match (',').Read (out double ang).Match (')');
+         return Rotation (Quaternion.FromAxisAngle (new (x, y, z), ang.D2R ()));
+      }
+      // General form of the matrix
+      R.Match ('[').Read (out double m11).Match (',').Read (out double m12).Match (',').Read (out double m13);
+      R.Match (',').Read (out double m21).Match (',').Read (out double m22).Match (',').Read (out double m23);
+      R.Match (',').Read (out double m31).Match (',').Read (out double m32).Match (',').Read (out double m33);
+      R.Match (',').Read (out double xt).Match (',').Read (out double yt).Match (',').Read (out double zt).Match (']');
+      return new (m11, m12, m13, m21, m22, m23, m31, m32, m33, xt, yt, zt);
+   }
+
    /// <summary>Matrix of rotation about an arbitrary axis passing through the origin</summary>
    public static Matrix3 Rotation (Vector3 axis, double angle) {
       if (angle.IsZero ()) return Identity;

@@ -31,8 +31,8 @@ class BuildOBBScene : Scene3 {
       double GetAngle () => (r.NextDouble () - 0.5) * (90.D2R ());
    }
 
-   public override void Picked (object obj) {
-      if (obj is not E3Surface e3s) return;
+   public override void Picked (VNode node) {
+      if (node.Obj is not E3Surface e3s) return;
       if ((Hub.Keyboard.Modifiers & EKeyModifier.Shift) == 0) mSurfaces.ForEach (Deselect);
       e3s.IsSelected = true; e3s.IsTranslucent = e3s.NoStencil = false;
 

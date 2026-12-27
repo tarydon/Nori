@@ -99,7 +99,7 @@ public partial class STEPReader {
          nShell = OShell[Data[nShell].Index].Shell;
       var shell = Ints[GetIndex (nShell, CLOSED_SHELL, OPEN_SHELL)];
       foreach (var n in shell.Items) {
-         if (OnlyThisFace > 0 && n != OnlyThisFace) continue;
+         if (OnlyTheseFaces.Count > 0 && !OnlyTheseFaces.Contains (n)) continue;
          if (DoFace (n) is { } ent) mEnts.Add (ent);
       }
 
@@ -113,7 +113,7 @@ public partial class STEPReader {
    double mScale = 1, mAngScale = 1, mFudge = 0.01;
    bool mMultiBody;
 
-   public static int OnlyThisFace;
+   public List<int> OnlyTheseFaces = [];
 
    // Builds a face (surface), given a pointer to an ADVANCED_FACE. 
    Ent3 DoFace (int nFace) {
