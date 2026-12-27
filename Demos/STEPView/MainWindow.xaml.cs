@@ -266,20 +266,21 @@ class STEPScene : Scene3 {
 
 // TessViewer --------------------------------------------------------------------------------------
 class TessViewer : VNode {
-   public TessViewer (Model3 model) : base (model) { }
+   public TessViewer (Model3 model) : base (model) { Streaming = true; }
 
    public E3Surface[] Ents { set { mEnts = value; Redraw (); } }
    E3Surface[] mEnts = [];
    List<Vec3F> mWire = [];
 
    public override void SetAttributes () {
-      Lux.Color = Color4.Gray (64);
-      Lux.LineWidth = 1f;
    }
 
    public override void Draw () {
       mWire.Clear ();
+      Lux.Color = Color4.Gray (64);
+      Lux.LineWidth = 1f;
       foreach (var ec in mEnts) {
+         ec.IsTranslucent = true;
          var mesh = ec.Mesh;
          var nodes = mesh.Vertex;
          var tris = mesh.Triangle;
@@ -291,6 +292,28 @@ class TessViewer : VNode {
             }
          }
       }
-      Lux.Lines (mWire.AsSpan ());
+      // Lux.Lines (mWire.AsSpan ());
+
+      Lux.Color = Color4.Yellow;
+      Lux.PointSize = 6f;
+      foreach (var nurb in mEnts.OfType<E3NurbsSurface> ()) {
+         Lux.Points (nurb.Ctrl.Select (a => (Vec3F)a).ToArray ());
+         
+         List<Point3> pts = [];
+         nurb.Contours[0].Discretize (pts, ETess.VeryFine);
+         List<Point2> uvs = [.. pts.Select (nurb.GetUV)];
+         Dwg2 dwg = new ();
+         dwg.Add (Poly.Lines (uvs, true));
+         uvs.ForEach (dwg.Add);
+
+         foreach (var pt in nurb.Ctrl) {
+            var uv = nurb.GetUV (pt);
+            dwg.Add (uv);
+         }
+
+         DXFWriter.Save (dwg, "c:/etc/test.dxf");
+
+         
+      }
    }
 }
