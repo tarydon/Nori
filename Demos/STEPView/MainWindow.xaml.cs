@@ -128,11 +128,14 @@ public partial class MainWindow : Window {
       var model = sr.Load ();
       var loadTime = sw.ElapsedMilliseconds;
       mModel = model;
-//      mModel.Ents.RemoveIf (a => a.Id != 19399);
 
       int tris = 0;
       foreach (var es in model.Ents.OfType<E3Surface> ())
          tris += es.Mesh.Triangle.Length / 3;
+
+      //mModel.Ents.RemoveIf (a => a is not E3NurbsSurface);
+      //mModel.Ents.Where (a => a is E3Surface surf && surf.IsFastTess).ForEach (a => a.IsSelected = true);
+
   //    mModel.Ents.RemoveIf (a => a is E3Surface surf && surf.IsFastTess);
    // mModel.Ents.RemoveIf (a => a is not E3Cylinder);
 
