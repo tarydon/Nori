@@ -22,7 +22,7 @@ class Program {
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
          Console.Write ($"{i + 1}. {name} ");
-         RegressionTest (name);
+         LoadAndCrash (name);
          Console.WriteLine ();
       }
    }
@@ -81,17 +81,6 @@ class Program {
    readonly record struct SMInfo (string Name, int Size, int Planes, int Flexes, int Forms, int Polys, int Bends, double Perimeter);
    static Dictionary<string, SMInfo> mDict = [];
 
-   static void GrabAssemblies (string name) {
-      try {
-         var file = $"W:\\STEP\\{name}.stp";
-         var sr = new STEPReader (file);
-         var model = sr.Load ();
-         if (model.Blocks.Count <= 1) Move (name, "PERFECT");
-      } catch {
-         Move (name, "CRASH");
-      }
-   }
-
    // Checks each file for crashing and moves the rest into 'GOOD'
    static void LoadAndCrash (string name) {
       var file = $"W:\\STEP\\{name}.stp";
@@ -102,7 +91,6 @@ class Program {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");
          Console.ResetColor ();
-         Move (name, "CRASH");
       }
    }
 

@@ -103,5 +103,6 @@ public enum EError {
    CantMakeMesh = 8,
    /// <summary>An unsupported operation (like scaling an E3Flat)</summary>
    UnsupportedOperation = 9,
+   DisjointContour = 10,
 }
 #endregion

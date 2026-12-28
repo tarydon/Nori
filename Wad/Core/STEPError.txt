@@ -31,6 +31,7 @@
 32 | Unable to get geometry for part
 33 | Error creating NURB curve
 34 | Unexpected record in LoadShapeRep
+35 | Unsupported trimmed CIRCLE in BCurveSeg
 
 100 | Not a PLANE
 101 | FACE.Dir == false

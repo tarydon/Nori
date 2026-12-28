@@ -165,21 +165,27 @@ public partial class STEPReader {
    Block3 LoadShapeRep (string name, int idShapeRep, bool ignoreUnknown = false) {
       CoordSystem cs = CoordSystem.World;
       var tup = Data[idShapeRep];
-      Check (tup.Kind is ADVANCED_BREP_SHAPE_REPRESENTATION or MANIFOLD_SURFACE_SHAPE_REPRESENTATION or SHAPE_REPRESENTATION, 34);
+      Check (tup.Kind is ADVANCED_BREP_SHAPE_REPRESENTATION or MANIFOLD_SURFACE_SHAPE_REPRESENTATION 
+         or SHAPE_REPRESENTATION or GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION, 34);
       ref readonly ShapeRepr sRep = ref ShapeRepr.AsSpan ()[tup.Index];
+      (mScale, mAngScale, mFudge) = RContext (sRep.Context);
+      mFudge = Math.Max (mFudge * 1.01, 0.01);
+
       foreach (var n in sRep.Items) {
          var (kind, index) = Data[n];
          switch (kind) {
             case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (n); break;
-            case MANIFOLD_SOLID_BREP: BShell (Manifold[index], sRep.Context); break;
+            case MANIFOLD_SOLID_BREP: BShell (Manifold[index]); break;
             case BREP_WITH_VOIDS:
                var voids = BRepVoids[index];
-               BShell (voids.Outer, sRep.Context);
-               foreach (var k in voids.Inner) BShell (k, sRep.Context);
+               BShell (voids.Outer);
+               foreach (var k in voids.Inner) BShell (k);
+               break;
+            case GEOMETRIC_SET:
+               foreach (var item in Ints2[index]) BContour (item);
                break;
             case SHELL_BASED_SURFACE_MODEL:
-               var items = Ints2[index];
-               foreach (var nShell in items) BShell (nShell, sRep.Context);
+               foreach (var nShell in Ints2[index]) BShell (nShell);
                break;
             default: 
                if (!ignoreUnknown) throw new BadCaseException (kind);
@@ -188,7 +194,6 @@ public partial class STEPReader {
       }
       // At this point multiple calls to BShell etc have filled up the mEnts list with some
       // surfaces (or curves). Gather them into a block, and return them
-      if (mEnts.Count == 0) (mScale, mAngScale, mFudge) = RContext (sRep.Context);
       return MakeBlock (name, cs);
    }
 

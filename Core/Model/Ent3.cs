@@ -205,8 +205,17 @@ public sealed class E3Mesh : Ent3 {
 /// <summary>An entity that represents a free-space composite curve path</summary>
 #region class E3Contour : Ent3 ---------------------------------------------------------------------
 public sealed class E3Contour : Ent3 {
-   public E3Contour (int id, ImmutableArray<Curve3> connectedCurves) : base (id) => Curves = connectedCurves;
+   public E3Contour (int id, ImmutableArray<Curve3> connectedCurves) : base (id) {
+      Curves = connectedCurves;
+      Curve3 c0 = Curves[0];
+      for (int i = 1; i < Curves.Length; i++) {
+         Curve3 c1 = Curves[i];
+         if (!c0.End.EQ (c1.Start, MAGIC_ContourGap)) throw new NoriException (EError.DisjointContour);
+         c0 = c1;
+      }
+   }
    E3Contour () { }
+   const double MAGIC_ContourGap = 0.001;
 
    public readonly ImmutableArray<Curve3> Curves;
 

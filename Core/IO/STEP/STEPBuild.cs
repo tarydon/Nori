@@ -50,42 +50,76 @@ public partial class STEPReader {
    }
 
    // Build implementation routines --------------------------------------------
-   // This parses a GEOMETRIC_SET and makes a Block3 out of the entities in it.
-   // These are typically free-space curves
-   Block3 BGeometricSet (string name, int gshell) {
-      CoordSystem cs = CoordSystem.World;
-      ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (gshell, GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION)];
-      foreach (var n in sr.Items) {
-         var (kind, index) = Data[n];
-         switch (kind) {
-            case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (n); break;
-            case GEOMETRIC_SET:
-               var items = Ints2[index];
-               foreach (var nCurve in items) {
-                  var ccurve = Ints2[GetIndex (nCurve, COMPOSITE_CURVE)];
-                  foreach (var seg in ccurve) {
-                     var cseg = OEdge[GetIndex (seg, COMPOSITE_CURVE_SEGMENT)];
-                     // mEnts.Add (MakeTrimmedCurve (cseg.Edge, cseg.Reverse));
-                  }
-               }
-               break;
-            default: throw new BadCaseException (kind);
-         }
+   // Loads a free-space curve into the mEnts list
+   void BContour (int curve) {
+      var tup = Data[curve];
+      List<Curve3> curves = [];
+      switch (tup.Kind) {
+         case CARTESIAN_POINT: break;
+         case COMPOSITE_CURVE:
+            foreach (var n in Ints2[tup.Index]) {
+               var oedge = OEdge[GetIndex (n, COMPOSITE_CURVE_SEGMENT)];
+               curves.Add (BTrimCurve (oedge.Edge));
+            }
+            break;
+         case TRIMMED_CURVE: curves.Add (BTrimCurve (curve)); break;
+         default: throw new BadCaseException (tup.Kind);
       }
-      return MakeBlock (name, cs);
+      if (curves.Count == 0) return; 
+
+      if (mScale != 1) {
+         var xfm = Matrix3.Scaling (mScale);
+         for (int i = 0; i < curves.Count; i++) curves[i] *= xfm;
+      }
+      mEnts.Add (new E3Contour (curve, [.. curves]) { Color = Color4.Yellow });
    }
 
-   E3Curve BTrimmedCurve (int tcurve, bool reverse) {
-      ref readonly TrimmedCurve tc = ref TrimmedCurve.AsSpan ()[GetIndex (tcurve, TRIMMED_CURVE)];
-      return null!;
+   Curve3 BTrimCurve (int curve) {
+      var tcurve = TrimmedCurve[GetIndex (curve, TRIMMED_CURVE)];
+      var (kind, index) = Data[tcurve.Curve];
+      switch (kind) {
+         case LINE:
+            Line line = Line[index];
+            return new Line3 (curve, GetPt (line, tcurve.Start), GetPt (line, tcurve.End));
+         case CIRCLE:
+            Circle circle = Circle[index];
+            CoordSystem cs0 = MakeCoordSys (circle.CoordSys);
+            Arc3 arc0 = new (0, cs0, circle.Radius, Lib.TwoPI);
+            double s = tcurve.Start.Parameter, e = tcurve.End.Parameter;
+            if (s.IsNan) s = arc0.GetT (Point3[GetIndex (tcurve.Start.Cartesian, CARTESIAN_POINT)]);
+            if (e.IsNan) e = arc0.GetT (Point3[GetIndex (tcurve.End.Cartesian, CARTESIAN_POINT)]);
+            if (e <= s) e += Lib.TwoPI;
+            Vector3 vecx = (arc0.GetPoint (s) - cs0.Org).Normalized ();
+            Vector3 vecy = cs0.VecZ * vecx;
+            return new Arc3 (curve, new (cs0.Org, vecx, vecy), circle.Radius, e - s);
+         case B_SPLINE_CURVE_WITH_KNOTS:
+            BSplineCurve spline = SplineCurve[index];
+            mTmpPts.Clear (); mTmpDouble.Clear ();
+            foreach (var n in spline.Pts) mTmpPts.Add (Point3[GetIndex (n, CARTESIAN_POINT)]);
+            var knots = GetKnots (spline.Multiplicities, spline.Knots);
+            return new NurbsCurve3 (curve, [.. mTmpPts], knots, []);
+         default: throw new BadCaseException (kind);
+      }
+
+      // Helpers ...........................................
+      Point3 GetPt (Line line, TCNode node) {
+         if (node.Cartesian >= 0)
+            return Point3[GetIndex (node.Cartesian, CARTESIAN_POINT)];
+         Point3 org = Point3[GetIndex (line.ROrigin, CARTESIAN_POINT)];
+         Vector va = Vector[GetIndex (line.RVector, VECTOR)];
+         Vector3 vec = Vector3[GetIndex (va.RDir, DIRECTION)] * va.Length;
+         return org + vec * node.Parameter;
+      }
    }
 
-   void BShell (int nShell, int nContext) {
+   Curve3 BCurveSeg (int seg) {
+      var oedge = OEdge[GetIndex (seg, COMPOSITE_CURVE_SEGMENT)];
+      return BTrimCurve (oedge.Edge);
+   }
+
+   void BShell (int nShell) {
       // First, try to get the units from the CONTEXT
       int start = mEnts.Count;
-      (mScale, mAngScale, mFudge) = RContext (nContext);
-      mFudge = Math.Max (mFudge * 1.01, 0.01);
-
       if (Data[nShell].Kind == ORIENTED_CLOSED_SHELL) 
          nShell = OShell[Data[nShell].Index].Shell;
       var shell = Ints[GetIndex (nShell, CLOSED_SHELL, OPEN_SHELL)];
