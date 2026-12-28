@@ -1,4 +1,6 @@
-﻿namespace Nori.STEP;
+﻿using Nori.STP;
+
+namespace Nori.STEP;
 
 // These are the various kinds of STEP entities that we know about
 enum EKind {
@@ -20,7 +22,7 @@ enum EKind {
    SHAPE_REPRESENTATION_RELATIONSHIP, DEFINITIONAL_REPRESENTATION, PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS, 
    SHAPE_ASPECT, PROPERTY_DEFINITION, GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION, 
    GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION, UNCERTAINTY_MEASURE_WITH_UNIT, GEOMETRIC_SET,
-   TRIMMED_CURVE, COMPOSITE_CURVE,
+   TRIMMED_CURVE, COMPOSITE_CURVE, COMPOSITE_CURVE_SEGMENT,
 
    _IGNORE,
    DIMENSIONAL_EXPONENTS, DESIGN_CONTEXT, MECHANICAL_CONTEXT, 
@@ -41,9 +43,9 @@ enum EKind {
    LEADER_DIRECTED_CALLOUT, SHAPE_ASPECT_ASSOCIATIVITY, PRODUCT_TYPE, APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT,
    APPLIED_APPROVAL_ASSIGNMENT, APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT, GROUP, APPLIED_GROUP_ASSIGNMENT,
    MASS_MEASURE_WITH_UNIT, SURFACE_STYLE_RENDERING_WITH_PROPERTIES, SURFACE_STYLE_TRANSPARENT,
-
+   
    _LATER,
-   PLANE_ANGLE_MEASURE_WITH_UNIT, LENGTH_MEASURE_WITH_UNIT, COMPOSITE_CURVE_SEGMENT, DRAUGHTING_PRE_DEFINED_COLOUR, 
+   PLANE_ANGLE_MEASURE_WITH_UNIT, LENGTH_MEASURE_WITH_UNIT, DRAUGHTING_PRE_DEFINED_COLOUR, 
    GEOMETRIC_CURVE_SET, INVISIBILITY, 
 
    _LAST
@@ -218,6 +220,18 @@ readonly struct Torus (int coordsys, double major, double minor, bool apple) {
    public readonly int CoordSys = coordsys;
    public readonly double RMajor = major, RMinor = minor;
    public readonly bool Apple = apple;
+}
+
+readonly struct TrimmedCurve (int curve, TCNode start, TCNode end, bool dir) {
+   public readonly int Curve = curve;
+   public readonly TCNode Start = start;
+   public readonly TCNode End = end;
+   public readonly bool Reverse = !dir;
+}
+
+readonly struct TCNode (int cartesian, double parameter) {
+   public readonly int Cartesian = cartesian;
+   public readonly double Parameter = parameter;
 }
 
 readonly struct Vector (int r, double len) {

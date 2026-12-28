@@ -1,8 +1,4 @@
-﻿using System.Collections.Immutable;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
-using System.Text;
-using Nori.STEP;
+﻿using Nori.STEP;
 namespace Nori;
 using static Nori.STEP.EKind;
 
@@ -48,6 +44,34 @@ public partial class STEPReader {
       if (!name.IsBlank () && name != "PART--DESC") mModel.SetProp ("NAME", name);
       if (mMultiBody) mModel.IsMultiBody = true;
       return true;
+   }
+
+   Block3 DoGeometricSet (string name, int gshell) {
+      CoordSystem cs = CoordSystem.World;
+      ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (gshell, GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION)];
+      foreach (var n in sr.Items) {
+         var (kind, index) = Data[n];
+         switch (kind) {
+            case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (n); break;
+            case GEOMETRIC_SET:
+               var items = Ints2[index];
+               foreach (var nCurve in items) {
+                  var ccurve = Ints2[GetIndex (nCurve, COMPOSITE_CURVE)];
+                  foreach (var seg in ccurve) {
+                     var cseg = OEdge[GetIndex (seg, COMPOSITE_CURVE_SEGMENT)];
+                     // mEnts.Add (MakeTrimmedCurve (cseg.Edge, cseg.Reverse));
+                  }
+               }
+               break;
+            default: throw new BadCaseException (kind);
+         }
+      }
+      return MakeBlock (name, cs);
+   }
+
+   E3Curve MakeTrimmedCurve (int tcurve, bool reverse) {
+      ref readonly TrimmedCurve tc = ref TrimmedCurve.AsSpan ()[GetIndex (tcurve, TRIMMED_CURVE)];
+      return null!;
    }
 
    Block3 DoManifoldShape (string name, int mani) {
@@ -260,9 +284,9 @@ public partial class STEPReader {
          var tup = Data[faceBound.EdgeLoop]; if (tup.Kind == VERTEX_LOOP) continue; 
          var oedges = Ints2[GetIndex (faceBound.EdgeLoop, EDGE_LOOP)];
          if (faceBound.Reverse) {
-            for (int j = oedges.Length - 1; j >= 0; j--) mTmpCurves.Add (DoCurve (oedges[j], true));
+            for (int j = oedges.Length - 1; j >= 0; j--) mTmpCurves.Add (GetOrientedEdge (oedges[j], true));
          } else {
-            foreach (var oe in oedges) mTmpCurves.Add (DoCurve (oe, false));
+            foreach (var oe in oedges) mTmpCurves.Add (GetOrientedEdge (oe, false));
          }
          if (mTmpCurves.Count == 0) continue;
 
@@ -284,8 +308,13 @@ public partial class STEPReader {
 
    public double MaxContourGap => Math.Sqrt (mMaxContourGapSq);
 
-   Curve3 DoCurve (int id, bool reverse) {
-      var oedge = OEdge[GetIndex (id, ORIENTED_EDGE)];
+   // This starts with an ORIENTED_EDGE entity and makes a curve (optionally reversed
+   // by the 'reverse' bit that is passed in). Note that the ORIENTED_EDGE itself will specify
+   // if it uses an underlying EDGE in forward or reverse fashion. Further the underlying
+   // EDGE may a basis CURVE in forward or reverse fashion. So there are several levels
+   // of 'reversal' here. 
+   Curve3 GetOrientedEdge (int idOEdge, bool reverse) {
+      var oedge = OEdge[GetIndex (idOEdge, ORIENTED_EDGE)];
       reverse ^= oedge.Reverse;
       int edgeId = oedge.Edge;
       var ecurve = Edge[GetIndex (edgeId, EDGE_CURVE)];

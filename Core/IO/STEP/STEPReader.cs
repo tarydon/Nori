@@ -100,8 +100,12 @@ public partial class STEPReader {
             break;
          case CARTESIAN_POINT: slot = Add (Point3, RPoint3 ()); break;
          case EDGE_LOOP or FILL_AREA_STYLE or PRESENTATION_STYLE_ASSIGNMENT or SHELL_BASED_SURFACE_MODEL
-            or SURFACE_SIDE_STYLE or POLYLINE or GEOMETRIC_SET:
+            or SURFACE_SIDE_STYLE or POLYLINE or GEOMETRIC_SET or COMPOSITE_CURVE:
             slot = Add (Ints2, RRefs ()); 
+            break;
+         case COMPOSITE_CURVE_SEGMENT:
+            REnum ();
+            bool dir = RBool (); slot = Add (OEdge, new OEdge (RRef (), dir));
             break;
          case CLOSED_SHELL or OPEN_SHELL: slot = Add (Ints, new IntSet (id, kind, RRefs ()));  break;
          case CIRCLE: slot = Add (Circle, new (RRef (), RDouble ())); break;
@@ -124,7 +128,9 @@ public partial class STEPReader {
          case FILL_AREA_STYLE_COLOUR or PLANE or SURFACE_STYLE_FILL_AREA or VERTEX_POINT or VERTEX_LOOP:
             slot = Add (Int, RRef ());
             break;
-         case TRIMMED_CURVE or COMPOSITE_CURVE: slot = -1; break;
+         case TRIMMED_CURVE:
+            slot = Add (TrimmedCurve, new TrimmedCurve (RRef (), RTCNode (), RTCNode (), RBool ()));
+            break;
          case MANIFOLD_SOLID_BREP: slot = Add (Manifold, RRef ()); break;
          case ITEM_DEFINED_TRANSFORMATION or SHAPE_REPRESENTATION_RELATIONSHIP:
             RString (); int a = RRef (), b = RRef (); 
@@ -270,6 +276,20 @@ public partial class STEPReader {
       return s;
    }
 
+   // Reads a trimmed-curve endpoint - this is expressed either as a cartesian point
+   // (that lies on the curve), or as a parameter value for the curve
+   TCNode RTCNode () {
+      int id = -1; double t = double.NaN;
+      mR.TryMatch (','); mR.Match ('(');
+      if (mR.TryMatch ('#')) id = RInt ();
+      else {
+         mR.SkipSpace ().Match ("PARAMETER_VALUE"u8).Match ('(');
+         mR.Read (out t).Match (')'); 
+      }
+      mR.Match (')');
+      return new TCNode (id, t);
+   }
+
    // Reads an EType enumeration from the file (this is accelerated by using
    // a SymTable)
    EKind RType () {
@@ -357,6 +377,7 @@ public partial class STEPReader {
    List<SurfCurve> SurfCurve = [];
    List<SurfStyleUsage> SurfStyleUsage = [];
    List<Torus> Torus = [];
+   List<TrimmedCurve> TrimmedCurve = [];
    List<Uncertainty> Uncertainty = [];
    List<Vector> Vector = [];
    List<Vector3> Vector3 = [];
