@@ -1,5 +1,7 @@
-﻿using Nori.STP;
-
+// ────── ╔╗
+// ╔═╦╦═╦╦╬╣ STEPType.cs
+// ║║║║╬║╔╣║ Defines enumerations and types used by STEPReader (in namespace Nori.STEP)
+// ╚╩═╩═╩╝╚╝ ───────────────────────────────────────────────────────────────────────────────────────
 namespace Nori.STEP;
 
 // These are the various kinds of STEP entities that we know about
@@ -246,4 +248,18 @@ readonly struct Uncertainty (double factor, int unit) {
 
 readonly struct TwoRef (int item1, int item2) {
    public readonly int Item1 = item1, Item2 = item2;
+}
+
+class STEPException : Exception {
+   public STEPException (int n) : base (sMessages.GetValueOrDefault (n, "Unknown Error")) { }
+   public STEPException (int n, params object[] args) : base (string.Format (sMessages.GetValueOrDefault (n, "Unknown error"), args)) { }
+
+   static STEPException () {
+      sMessages = new ();
+      foreach (var line in Lib.ReadLines ("nori:Core/STEPError.txt")) {
+         var w = line.Split ('|'); if (w.Length != 2) continue;
+         int n = w[0].ToInt (); sMessages.Add (n, w[1].Trim ());
+      }
+   }
+   static Dictionary<int, string> sMessages;
 }

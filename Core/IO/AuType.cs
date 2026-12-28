@@ -95,6 +95,10 @@ class AuType {
                case "Ledger`1": CurrentElem = type.GetProperty ("Current"); break;
             }
             break;
+
+         case EAuTypeKind.Enum:
+            mSkipValue = Enum.ToObject (type, 0);
+            break;
       }
    }
 

@@ -1,19 +1,22 @@
-﻿using Nori.STEP;
+// ────── ╔╗
+// ╔═╦╦═╦╦╬╣ STEPBuild.cs
+// ║║║║╬║╔╣║ Implements the 'Build' routines of STEPReader
+// ╚╩═╩═╩╝╚╝ ──────────────────────────────────────────────────────────────────────────────────────-
+using Nori.STEP;
 namespace Nori;
 using static Nori.STEP.EKind;
 
+#region class STEPReader ---------------------------------------------------------------------------
+// Continuation of the STEPReader class - build routines are here
 public partial class STEPReader {
+   // Internal routine used to build the Model3
    void Build () {
+      mModel.FromSTEP = true;
+      // First tis attempts to build a trivial (non-assembly) model, if that is
+      // what it is
       if (BuildTrivial ()) return;
+      // If that fails, we build the assembly
       BuildAssembly ();
-   }
-
-   void Simplify () {
-      for (int i = 0; i < mModel.Ents.Count; i++) {
-         if (mModel.Ents[i] is E3NurbsSurface nurb)
-            if (nurb.TrySimplify (out var ent)) 
-               mModel.Ents[i] = ent;
-      }
    }
 
    // This builds the trivial case where there is only one ADVANCED_BREP_SHAPE_REPRESENTATION. 
@@ -39,14 +42,17 @@ public partial class STEPReader {
       // an 'insertion coordinate system' which we ignore for now, since this is not being inserted
       // into any outer assembly. If the model does contain multiple manifolds, we set up the 
       // MultiBody flag for the model.
-      var block = DoAdvancedBRep (name, shapeReps[0].Id);
+      var block = BAdvancedBRep (name, shapeReps[0].Id);
       mModel.Ents.AddRange (block.Ents);
       if (!name.IsBlank () && name != "PART--DESC") mModel.SetProp ("NAME", name);
       if (mMultiBody) mModel.IsMultiBody = true;
       return true;
    }
 
-   Block3 DoGeometricSet (string name, int gshell) {
+   // Build implementation routines --------------------------------------------
+   // This parses a GEOMETRIC_SET and makes a Block3 out of the entities in it.
+   // These are typically free-space curves
+   Block3 BGeometricSet (string name, int gshell) {
       CoordSystem cs = CoordSystem.World;
       ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (gshell, GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION)];
       foreach (var n in sr.Items) {
@@ -69,12 +75,12 @@ public partial class STEPReader {
       return MakeBlock (name, cs);
    }
 
-   E3Curve MakeTrimmedCurve (int tcurve, bool reverse) {
+   E3Curve BTrimmedCurve (int tcurve, bool reverse) {
       ref readonly TrimmedCurve tc = ref TrimmedCurve.AsSpan ()[GetIndex (tcurve, TRIMMED_CURVE)];
       return null!;
    }
 
-   Block3 DoManifoldShape (string name, int mani) {
+   Block3 BManifoldShape (string name, int mani) {
       CoordSystem cs = CoordSystem.World;
       ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (mani, MANIFOLD_SURFACE_SHAPE_REPRESENTATION)];
       foreach (var n in sr.Items) {
@@ -83,7 +89,7 @@ public partial class STEPReader {
             case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (n); break;
             case SHELL_BASED_SURFACE_MODEL:
                var items = Ints2[index]; 
-               foreach (var nShell in items) DoShell (nShell, sr.Context);
+               foreach (var nShell in items) BShell (nShell, sr.Context);
                break;
             default: throw new BadCaseException (kind);
          }
@@ -91,18 +97,18 @@ public partial class STEPReader {
       return MakeBlock (name, cs);
    }
 
-   Block3 DoAdvancedBRep (string name, int brep) {
+   Block3 BAdvancedBRep (string name, int brep) {
       CoordSystem cs = CoordSystem.World;
       ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (brep, ADVANCED_BREP_SHAPE_REPRESENTATION)];
       foreach (var n in sr.Items) {
          var (kind, index) = Data[n];
          switch (kind) {
-            case MANIFOLD_SOLID_BREP: DoShell (Manifold[index], sr.Context); break;
+            case MANIFOLD_SOLID_BREP: BShell (Manifold[index], sr.Context); break;
             case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (n); break;
             case BREP_WITH_VOIDS:
                var voids = BRepVoids[index];
-               DoShell (voids.Outer, sr.Context);
-               foreach (var k in voids.Inner) DoShell (k, sr.Context);
+               BShell (voids.Outer, sr.Context);
+               foreach (var k in voids.Inner) BShell (k, sr.Context);
                break;
             case GEOMETRIC_SET: // TODO: Process this later to add free-space curves into the block 
                break;
@@ -113,10 +119,10 @@ public partial class STEPReader {
    }
    Dictionary<Block3, double> mBlockScale = [];
 
-   void DoShell (int nShell, int nContext) {
+   void BShell (int nShell, int nContext) {
       // First, try to get the units from the CONTEXT
       int start = mEnts.Count;
-      (mScale, mAngScale, mFudge) = ParseContext (nContext);
+      (mScale, mAngScale, mFudge) = RContext (nContext);
       mFudge = Math.Max (mFudge * 1.01, 0.01);
 
       if (Data[nShell].Kind == ORIENTED_CLOSED_SHELL) 
@@ -495,4 +501,15 @@ public partial class STEPReader {
    }
 
    bool FindInCompound (int id, ReadOnlySpan<byte> word) => Seek (GetCompoundBytes (id), word);
+
+
+   // Called to simplify NURBS surfaces
+   void Simplify () {
+      for (int i = 0; i < mModel.Ents.Count; i++) {
+         if (mModel.Ents[i] is E3NurbsSurface nurb)
+            if (nurb.TrySimplify (out var ent))
+               mModel.Ents[i] = ent;
+      }
+   }
 }
+#endregion

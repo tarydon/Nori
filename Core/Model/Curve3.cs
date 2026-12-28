@@ -573,9 +573,7 @@ public class NurbsCurve3 : Curve3 {
    /// <summary>Used to adjust the domain of a NurbsCurve (trimming)</summary>
    public void SetDomain (Bound1D domain) => mDomain = domain;
 
-   /// <summary>
-   /// Sets an updated list of control points
-   /// </summary>
+   /// <summary>Sets an updated list of control points</summary>
    public void SetCtrlPts (ImmutableArray<Point3> pts) => mCtrl = pts;
 
    // Nested types -------------------------------------------------------------

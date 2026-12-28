@@ -22,7 +22,7 @@ class Program {
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
          Console.Write ($"{i + 1}. {name} ");
-         LoadAndCrash (name);
+         RegressionTest (name);
          Console.WriteLine ();
       }
    }

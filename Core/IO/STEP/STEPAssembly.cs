@@ -1,4 +1,8 @@
-﻿using Nori.STEP;
+// ────── ╔╗
+// ╔═╦╦═╦╦╬╣ STEPAssembly.cs
+// ║║║║╬║╔╣║ <<TODO>>
+// ╚╩═╩═╩╝╚╝ ───────────────────────────────────────────────────────────────────────────────────────
+using Nori.STEP;
 using static Nori.STEP.EKind;
 namespace Nori;
 
@@ -11,12 +15,7 @@ public partial class STEPReader {
       foreach (var sd in ShapeDefnRepr) {
          // For each of the SDR (SHAPE_DEFINITION_REPRESENTATION) we fetch the corresponding Product record
          int item1 = sd.Item1;
-         if (Data[item1].Kind != PRODUCT_DEFINITION_SHAPE) {
-            continue;
-            // REMOVETHIS below stuff?
-            if (Data[item1].Kind == PROPERTY_DEFINITION) { item1 = Int[Data[item1].Index]; }
-            if (Data[item1].Kind == SHAPE_ASPECT) item1 = Int[Data[item1].Index];
-         }
+         if (Data[item1].Kind != PRODUCT_DEFINITION_SHAPE) continue;
          int idProdDefnShape = item1;
          int idProdDefn = Int[GetIndex (idProdDefnShape, PRODUCT_DEFINITION_SHAPE)];
          int idProdDefnFormation = Int[GetIndex (idProdDefn, PRODUCT_DEFINITION, PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS)];
@@ -156,11 +155,11 @@ public partial class STEPReader {
       var tup1 = Data[n];
       switch (tup1.Kind) {
          case ADVANCED_BREP_SHAPE_REPRESENTATION: 
-            return DoAdvancedBRep (name, n);
+            return BAdvancedBRep (name, n);
          case MANIFOLD_SURFACE_SHAPE_REPRESENTATION: 
-            return DoManifoldShape (name, n);
+            return BManifoldShape (name, n);
          case GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION:
-            return DoGeometricSet (name, n);
+            return MakeBlock (name, CoordSystem.World);
          case SHAPE_REPRESENTATION:
             ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[tup1.Index];
             CoordSystem cs = CoordSystem.World; int brep = 0; 
@@ -172,13 +171,13 @@ public partial class STEPReader {
                }
             }
             if (brep > 0) {
-               DoShell (Manifold[Data[brep].Index], sr.Context);
+               BShell (Manifold[Data[brep].Index], sr.Context);
                return MakeBlock (name, cs);
             }
             if (sr.Items.Length == 1)
                if (Data[sr.Items[0]].Kind is TRIMMED_CURVE or COMPOSITE_CURVE or CARTESIAN_POINT)
                   return Block3.Empty;
-            (mScale, mAngScale, mFudge) = ParseContext (sr.Context);
+            (mScale, mAngScale, mFudge) = RContext (sr.Context);
             break;
          default: throw new BadCaseException (tup1.Kind);
       }

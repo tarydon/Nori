@@ -244,9 +244,7 @@ public abstract class Scene {
    [Obsolete ("Use Scene3.Picked(VNode) override instead (REMOVE 2027.04.01)")]
    public virtual void Picked (object obj) => Lib.Trace ($"Picked: {obj}");
 
-   /// <summary>
-   /// Called when an object is picked
-   /// </summary>
+   /// <summary>Called when an object is picked</summary>
    public virtual void Picked (VNode node) => Lib.Trace ($"Picked: {node.Obj}");
 }
 #endregion

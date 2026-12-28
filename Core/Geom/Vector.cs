@@ -153,9 +153,7 @@ public readonly struct Vector3 : IEQuable<Vector3> {
    /// <summary>A vector3 whose components are the absolute values</summary>
    public Vector3 Abs () => new (Math.Abs (X), Math.Abs (Y), Math.Abs (Z));
 
-   /// <summary>
-   /// Returns true if the two vectors are opposing each other
-   /// </summary>
+   /// <summary>Returns true if the two vectors are opposing each other</summary>
    /// This does an additional check that the given vectors are either exactly parallel,
    /// or exactly anti-parallel
    public bool ClearlyOpposing (Vector3 b) {
