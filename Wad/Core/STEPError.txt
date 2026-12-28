@@ -30,6 +30,7 @@
 31 | NAUO link not matching parent/child
 32 | Unable to get geometry for part
 33 | Error creating NURB curve
+34 | Unexpected record in LoadShapeRep
 
 100 | Not a PLANE
 101 | FACE.Dir == false

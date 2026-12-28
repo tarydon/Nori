@@ -77,13 +77,29 @@ public class Model3 {
          }
       }
 
+      // Figure out which blocks are actually used and discard the others
       HashSet<Block3> used = [];
       foreach (var ei in DeepEnumEnts ().OfType<E3Insert> ())
          used.Add (ei.Block);
       for (int i = mBlocks.Count - 1; i >= 0; i--)
          if (!used.Contains (mBlocks[i])) { mBlocks.RemoveAt (i); result = true; }
+
+      // Sort the blocks so that no block is referenced before it is listed in the
+      // mBlocks list - that is, we dont want mBlocks[0] to contain an insert with a
+      // reference to mBlocks[1]
+      List<Block3> sorted = []; used.Clear ();
+      foreach (var block in mBlocks) Visit (block);
+      mBlocks = sorted;
       if (mBlocks.Count == 0) mBlocks = null;
       return result;
+
+      // Helper ............................................
+      void Visit (Block3 block) {
+         if (!used.Add (block)) return;
+         foreach (var ent in block.Ents)
+            if (ent is E3Insert insert) Visit (insert.Block);
+         sorted.Add (block);
+      }
    }
 
    /// <summary>Enumerate every Ent3 (including the ones in blocks)</summary>
@@ -197,20 +213,6 @@ public class Model3 {
    /// <summary>Sets or updates a particular property in the Props dictionary</summary>
    public void SetProp (string name, string value) 
       => (mProps ??= [])[name] = value;
-
-   public void SortBlocks () {
-      if (mBlocks == null) return;
-      HashSet<Block3> done = []; List<Block3> sorted = [];
-      foreach (var block in mBlocks) Visit (block); 
-
-      void Visit (Block3 block) {
-         if (!done.Add (block)) return;
-         foreach (var ent in block.Ents)
-            if (ent is E3Insert insert) Visit (insert.Block);
-         sorted.Add (block);
-      }
-      mBlocks = sorted;
-   }
 
    // Operators ----------------------------------------------------------------
    /// <summary>Returns a copy of the entire model transformed by the given matrix</summary>

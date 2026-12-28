@@ -124,7 +124,6 @@ public partial class MainWindow : Window {
       var sw = new Stopwatch ();
       var sr = new STEPReader (mFile = file);
       // sr.OnlyTheseFaces.Add (19487);
-      sr.ColorBlocksRandom = true;
       var model = sr.Load ();
       var loadTime = sw.ElapsedMilliseconds;
       mModel = model;

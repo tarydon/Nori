@@ -42,7 +42,7 @@ public partial class STEPReader {
       // an 'insertion coordinate system' which we ignore for now, since this is not being inserted
       // into any outer assembly. If the model does contain multiple manifolds, we set up the 
       // MultiBody flag for the model.
-      var block = BAdvancedBRep (name, shapeReps[0].Id);
+      var block = LoadShapeRep (name, shapeReps[0].Id);
       mModel.Ents.AddRange (block.Ents);
       if (!name.IsBlank () && name != "PART--DESC") mModel.SetProp ("NAME", name);
       if (mMultiBody) mModel.IsMultiBody = true;
@@ -79,45 +79,6 @@ public partial class STEPReader {
       ref readonly TrimmedCurve tc = ref TrimmedCurve.AsSpan ()[GetIndex (tcurve, TRIMMED_CURVE)];
       return null!;
    }
-
-   Block3 BManifoldShape (string name, int mani) {
-      CoordSystem cs = CoordSystem.World;
-      ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (mani, MANIFOLD_SURFACE_SHAPE_REPRESENTATION)];
-      foreach (var n in sr.Items) {
-         var (kind, index) = Data[n];
-         switch (kind) {
-            case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (n); break;
-            case SHELL_BASED_SURFACE_MODEL:
-               var items = Ints2[index]; 
-               foreach (var nShell in items) BShell (nShell, sr.Context);
-               break;
-            default: throw new BadCaseException (kind);
-         }
-      }
-      return MakeBlock (name, cs);
-   }
-
-   Block3 BAdvancedBRep (string name, int brep) {
-      CoordSystem cs = CoordSystem.World;
-      ref readonly ShapeRepr sr = ref ShapeRepr.AsSpan ()[GetIndex (brep, ADVANCED_BREP_SHAPE_REPRESENTATION)];
-      foreach (var n in sr.Items) {
-         var (kind, index) = Data[n];
-         switch (kind) {
-            case MANIFOLD_SOLID_BREP: BShell (Manifold[index], sr.Context); break;
-            case AXIS2_PLACEMENT_3D: cs = MakeCoordSys (n); break;
-            case BREP_WITH_VOIDS:
-               var voids = BRepVoids[index];
-               BShell (voids.Outer, sr.Context);
-               foreach (var k in voids.Inner) BShell (k, sr.Context);
-               break;
-            case GEOMETRIC_SET: // TODO: Process this later to add free-space curves into the block 
-               break;
-            default: throw new BadCaseException (kind);
-         }
-      }
-      return MakeBlock (name, cs);
-   }
-   Dictionary<Block3, double> mBlockScale = [];
 
    void BShell (int nShell, int nContext) {
       // First, try to get the units from the CONTEXT
@@ -296,12 +257,6 @@ public partial class STEPReader {
          }
          if (mTmpCurves.Count == 0) continue;
 
-         Curve3 c0 = mTmpCurves[^1];
-         for (int k = 0; k < mTmpCurves.Count; k++) {
-            Curve3 c1 = mTmpCurves[k];
-            mMaxContourGapSq = Math.Max (c0.End.DistToSq (c1.Start), mMaxContourGapSq);
-            c0 = c1;
-         }
          var contour = new Contour3 ([.. mTmpCurves]);
          if (Data[contours[i]].Kind == FACE_OUTER_BOUND) { outerFound = true; mTmpContours.Insert (0, contour); }
          else mTmpContours.Add (contour);
@@ -310,9 +265,6 @@ public partial class STEPReader {
    }
    List<Curve3> mTmpCurves = [];
    List<Contour3> mTmpContours = [];
-   double mMaxContourGapSq;
-
-   public double MaxContourGap => Math.Sqrt (mMaxContourGapSq);
 
    // This starts with an ORIENTED_EDGE entity and makes a curve (optionally reversed
    // by the 'reverse' bit that is passed in). Note that the ORIENTED_EDGE itself will specify
@@ -491,7 +443,6 @@ public partial class STEPReader {
       }
       return a3;
    }
-   const double MAGIC_ArcRadiusError = 0.01;
 
    bool Seek (ReadOnlySpan<byte> line, ReadOnlySpan<byte> word) {
       int pos = line.IndexOf (word); if (pos < 0) return false;

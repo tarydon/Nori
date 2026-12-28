@@ -1,6 +1,6 @@
 // ────── ╔╗
 // ╔═╦╦═╦╦╬╣ STEPReader.cs
-// ║║║║╬║╔╣║ Implements the parse/read interface of the STEPReader
+// ║║║║╬║╔╣║ Implements the public interface, as well as the Parse/Read routines
 // ╚╩═╩═╩╝╚╝ ───────────────────────────────────────────────────────────────────────────────────────
 using Nori.STEP;
 namespace Nori;
@@ -435,9 +435,6 @@ public partial class STEPReader {
          }
       }
    }
-
-   [DoesNotReturn]
-   void Fail (int error) => throw new STEPException (error);
 
    // Data stores --------------------------------------------------------------
    (EKind Kind, int Index)[] Data = new (EKind, int)[128];
