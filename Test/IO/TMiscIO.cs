@@ -36,7 +36,7 @@ class CurlTests {
    void Test4 () {
       var stp = new STEPReader (NT.File ("STEP/5X-039.stp")).Load ();
       CurlWriter.Save (stp, NT.TmpCurl);
-      Assert.TextFilesEqual ("STEP/5X-039.curl", NT.TmpCurl);
+      Assert.TextFilesEqual ("STEP/DUMP/5X-039.curl", NT.TmpCurl);
    }
 
    void RoundTrip (string file) {

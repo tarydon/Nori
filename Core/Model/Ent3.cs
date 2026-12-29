@@ -205,38 +205,28 @@ public sealed class E3Mesh : Ent3 {
 /// <summary>An entity that represents a free-space composite curve path</summary>
 #region class E3Contour : Ent3 ---------------------------------------------------------------------
 public sealed class E3Contour : Ent3 {
-   public E3Contour (int id, ImmutableArray<Curve3> connectedCurves) : base (id) {
-      Curves = connectedCurves;
-      Curve3 c0 = Curves[0];
-      for (int i = 1; i < Curves.Length; i++) {
-         Curve3 c1 = Curves[i];
-         if (!c0.End.EQ (c1.Start, MAGIC_ContourGap)) throw new NoriException (EError.DisjointContour);
-         c0 = c1;
-      }
-   }
-   E3Contour () { }
-   const double MAGIC_ContourGap = 0.001;
+   // Constructors -------------------------------------------------------------
+   E3Contour () => Contour = null!;
+   public E3Contour (int id, Contour3 contour) : base (id) => Contour = contour;
 
-   public readonly ImmutableArray<Curve3> Curves;
+   // Properties ---------------------------------------------------------------
+   /// <summary>The underlying contour we're displaying</summary>
+   public readonly Contour3 Contour;
 
+   /// <summary>The Bound of the Contour3</summary>
    public override Bound3 Bound => Bound3.Cached (ref _bound, () => GetBound (Matrix3.Identity));
    Bound3 _bound = new ();
 
    // Implementation -----------------------------------------------------------
    // Returns a transformed versoin of this E3Contour
-   protected override E3Contour Xformed (Matrix3 xfm) => new (Id, [.. Curves.Select (a => a * xfm)]);
+   protected override E3Contour Xformed (Matrix3 xfm) => new (Id, Contour * xfm);
 
    // Returns the bound under the given transformation 
    public override Bound3 GetBound (Matrix3 xfm) {
-      Bound3 b = new ();
       List<Point3> pts = ListPool<Point3>.Borrow ();
-      try {
-         foreach (var curve in Curves) {
-            curve.Discretize (pts, ETess.Coarse);
-            b += new Bound3 (pts, xfm);
-            pts.Clear ();
-         }
-         return b;
+      try { 
+         Contour.Discretize (pts, ETess.Coarse);
+         return new Bound3 (pts);
       } finally {
          ListPool<Point3>.Return (pts);
       }
@@ -551,7 +541,8 @@ public class E3Insert : Ent3 {
    }
 
    protected override E3Insert Xformed (Matrix3 xfm) {
-      throw new NoriCodeException ("TO-CHECK");
+      if (!mXfm.IsIdentity && !xfm.IsIdentity)
+         throw new NoriCodeException ("TO-CHECK");
       return new (Id, mBlock, mXfm * xfm);
    }
 

@@ -51,6 +51,8 @@ Ent3
   Id Flags Color
 E3Surface
   Area -Bound Domain Contours
+E3Contour
+  Contour
 E3ParaSurface
 E3CSSurface
   CS

@@ -7,9 +7,7 @@ namespace Nori;
 using static Nori.STEP.EKind;
 
 #region class STEPReader ---------------------------------------------------------------------------
-/// <summary>
-/// STEPReader loads a Model3 from a STEP file
-/// </summary>
+/// <summary>STEPReader loads a Model3 from a STEP file</summary>
 /// This handles various flavors of STEP files, and can build models that correspond
 /// to single parts, or to full-blown assmblies. 
 /// - Simple parts are represented by a set of surfaces (E3Surface) and 

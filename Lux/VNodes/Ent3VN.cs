@@ -18,9 +18,7 @@ public abstract class Ent3VN (Ent3 mEnt) : VNode (mEnt) {
 #endregion
 
 #region class E3ContourVN --------------------------------------------------------------------------
-/// <summary>
-/// Render an E3Contour entity (collection of connected free-space curves)
-/// </summary>
+/// <summary>Render an E3Contour entity (collection of connected free-space curves)</summary>
 public class E3ContourVN (E3Contour mContour) : Ent3VN (mContour) {
    public override void SetAttributes () {
       base.SetAttributes ();
@@ -28,13 +26,13 @@ public class E3ContourVN (E3Contour mContour) : Ent3VN (mContour) {
    }
 
    public override void Draw () {
-      List<Point3> pts = [];
-      var curves = mContour.Curves;
-      for (int i = 0, n = curves.Length - 1; i <= n; i++) {
-         curves[i].Discretize (pts, ETess.VeryFine);
-         // if (i < n) pts.RemoveLast ();
+      List<Point3> pts = ListPool<Point3>.Borrow ();
+      try {
+         mContour.Contour.Discretize (pts, Ent3.MeshQuality);
+         Lux.LineStrip (pts.AsSpan ());
+      } finally {
+         ListPool<Point3>.Return (pts);
       }
-      Lux.LineStrip (pts.AsSpan ());
    }
 }
 #endregion

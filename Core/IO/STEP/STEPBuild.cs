@@ -71,7 +71,7 @@ public partial class STEPReader {
          var xfm = Matrix3.Scaling (mScale);
          for (int i = 0; i < curves.Count; i++) curves[i] *= xfm;
       }
-      mEnts.Add (new E3Contour (curve, [.. curves]) { Color = Color4.Yellow });
+      mEnts.Add (new E3Contour (curve, new ([.. curves])));
    }
 
    Curve3 BTrimCurve (int curve) {
@@ -80,7 +80,7 @@ public partial class STEPReader {
       switch (kind) {
          case LINE:
             Line line = Line[index];
-            return new Line3 (curve, GetPt (line, tcurve.Start), GetPt (line, tcurve.End));
+            return new Line3 (0, GetPt (line, tcurve.Start), GetPt (line, tcurve.End));
          case CIRCLE:
             Circle circle = Circle[index];
             CoordSystem cs0 = MakeCoordSys (circle.CoordSys);
@@ -91,13 +91,13 @@ public partial class STEPReader {
             if (e <= s) e += Lib.TwoPI;
             Vector3 vecx = (arc0.GetPoint (s) - cs0.Org).Normalized ();
             Vector3 vecy = cs0.VecZ * vecx;
-            return new Arc3 (curve, new (cs0.Org, vecx, vecy), circle.Radius, e - s);
+            return new Arc3 (0, new (cs0.Org, vecx, vecy), circle.Radius, e - s);
          case B_SPLINE_CURVE_WITH_KNOTS:
             BSplineCurve spline = SplineCurve[index];
             mTmpPts.Clear (); mTmpDouble.Clear ();
             foreach (var n in spline.Pts) mTmpPts.Add (Point3[GetIndex (n, CARTESIAN_POINT)]);
             var knots = GetKnots (spline.Multiplicities, spline.Knots);
-            return new NurbsCurve3 (curve, [.. mTmpPts], knots, []);
+            return new NurbsCurve3 (0, [.. mTmpPts], knots, []);
          default: throw new BadCaseException (kind);
       }
 
