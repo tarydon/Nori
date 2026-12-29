@@ -174,9 +174,11 @@ public readonly struct Seg {
          // of the Bound code - we don't want to keep that routine as tight as possible
          cen *= xfm;
          double r = cen.DistTo (a);
-         bool ccw = (flags & Poly.EFlags.CCW) > 0;
+         bool ccw = (flags & Poly.EFlags.CCW) != 0;
          double dAngle = (Vector2.XAxis * xfm).Heading;
          double sa = cen.AngleTo (a) + dAngle, ea = cen.AngleTo (b) + dAngle;
+         if ((flags & Poly.EFlags.Circle) != 0)
+            ea = ccw ? sa + Lib.TwoPI : sa - Lib.TwoPI;
          for (int i = 0; i <= 4; i++) {
             double ang = i * Lib.HalfPI;
             bool include;
@@ -283,7 +285,7 @@ public readonly struct Seg {
    /// - For a circle, this returns (0, 2*PI)
    /// - For a CCW arc this ensures end greater-than start
    /// - For a CW arc, this ensures end less-than start
-   public (double Start, double End) GetStartAndEndAngles () 
+   public (double Start, double End) GetStartAndEndAngles ()
       => IsArc2 (out var cen, out var flags) ? GetStartAndEndAngles (cen, flags) : (0, 0);
 
    /// <summary>Coputes the intersection between this segment and an infinite line</summary>
@@ -388,7 +390,7 @@ public readonly struct Seg {
    /// <summary>Converts a Seg to a Curve3 by lofting it into space</summary>
    public static Curve3 operator * (Seg seg, Matrix3 xfm) {
       if (seg.IsArc) {
-         var cen2 = seg.Center; var cen3 = cen2 * xfm; 
+         var cen2 = seg.Center; var cen3 = cen2 * xfm;
          var xaxis = (seg.A - cen2).Normalized () * xfm;
          var zaxis = (seg.IsCCW ? Vector3.ZAxis : -Vector3.ZAxis) * xfm;
          var cs = new CoordSystem (cen3, xaxis, zaxis * xaxis);
