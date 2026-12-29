@@ -25,30 +25,25 @@ class StepTests {
       Assert.TextFilesEqual (NT.File ("STEP/DUMP/S00178.txt"), NT.TmpTxt);
    }
 
-   [Test (184, "Import free curve from STEP file", Skip = true)]
-   void Test2 () {
-      var sr = new STEPReader (NT.File ("STEP/5X-039.stp"));
-      var model = sr.Load ();
+   [Test (269, "S00575 - Extract XY plane etching from sheet-metal model")]
+   void Test3 () => TestXYEtch ("S00575", 2);
 
-      var sb = new StringBuilder (); List<Point3> pts = [];
-      foreach (var cp in model.Ents.OfType<E3Contour> ()) {
-         sb.AppendNL ("-----------------");
-         foreach (var curve in cp.Contour.Curves) {
-            sb.AppendNL (curve.GetType ().Name);
-            curve.Discretize (pts, ETess.Coarse);
-            foreach (var pt in pts)
-               sb.AppendNL (pt.ToString ());
-            pts.Clear ();
-         }
+   [Test (270, "S06359 - Extract XY plane etching from sheet-metal model")]
+   void Test4 () => TestXYEtch ("S06539", 0);
+
+   [Test (271, "5X-039 - Extract XY plane etching from sheet-metal model")]
+   void Test5 () {
+      var mesh = Ent3.MeshQuality;
+      try {
+         Ent3.MeshQuality = ETess.Fine;
+         TestXYEtch ("5X-039", 0, false);
+      } finally {
+         Ent3.MeshQuality = mesh;
       }
-      
-      File.WriteAllText (NT.TmpTxt, sb.ToString ());
-      Assert.TextFilesEqual (NT.File ("STEP/DUMP/5X-039Curve.txt"), NT.TmpTxt);
    }
 
-   [Test (269, "S00575 - Extract XY plane etching from sheet-metal model")]
-   void Test3 () {
-      var sr = new STEPReader (NT.File ("STEP/S00575.stp"));
+   void TestXYEtch (string file, int minSegs, bool checkPlanar = true) {
+      var sr = new STEPReader (NT.File ($"STEP/{file}.stp"));
       var model = sr.Load ();
 
       var contours = model.DeepEnumEnts ().OfType<E3Contour> ().ToList ();
@@ -59,13 +54,13 @@ class StepTests {
             Contour3 con = e3Con.Contour;
             pts.Clear (); con.Discretize (pts, ETess.Coarse);
             var bound = new Bound1 (pts.Select (a => a.Z));
-            if (bound.Length.IsZero (0.001)) {
+            if (!checkPlanar || bound.Length.IsZero (1)) {
                var poly = con.Flatten (Matrix3.Identity, true);
-               if (poly.Count > 2) dwg.Add (poly);
+               if (poly.Count > minSegs) dwg.Add (poly);
             }
          }
-         CurlWriter.Save (dwg, NT.TmpCurl);
-         Assert.TextFilesEqual ("STEP/DUMP/S00575.curl", NT.TmpCurl);
+         DXFWriter.Save (dwg, NT.TmpDXF);
+         Assert.TextFilesEqual ($"STEP/DUMP/{file}.dxf", NT.TmpDXF);
       } finally {
          ListPool<Point3>.Return (pts);
       }

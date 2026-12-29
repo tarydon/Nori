@@ -181,9 +181,15 @@ public class NurbsCurve3 : Curve3 {
       public int Level;
    }
 
-   public override Curve3 Trimmed (double t1, double t2, bool _) {
-      if (t1 <= t2) return new NurbsCurve3 (this, new (t1, t2));
-      else return new NurbsCurve3 (this, new (t2, t1)).Flipped ();
+   /// <summary>
+   /// Returns a trimmed version of this NurbsCurve3
+   /// </summary>
+   /// The trim parameters must be within the original domain of the NURBS curve, and
+   /// t2 must be > t1. If a reversed curve is required, follow this with a Flipped() call
+   public override NurbsCurve3 Trimmed (double t1, double t2) {
+      var d = Domain;
+      t1 = d.Clamp (t1); t2 = d.Clamp (t2); Lib.Check (t2 > t1);
+      return new NurbsCurve3 (this, new (t1, t2));
    }
 
    // Implementation -----------------------------------------------------------

@@ -100,13 +100,14 @@ class Curve3Tests {
    [Test (180, "Trimming of Circle")]
    void Test6 () {
       Arc3 arc = new (0, new CoordSystem (new Point3 (5, 0, 5), Vector3.XAxis, Vector3.ZAxis), 5, Lib.TwoPI); // Full circle
-      var trimmed = arc.Trimmed (Lib.HalfPI, Lib.PI, false);
+      var trimmed = arc.Trimmed (Lib.HalfPI, Lib.PI);
       trimmed.Start.EQ (new Point3 (5, 0, 10)).IsTrue ();
       trimmed.End.EQ (new Point3 (0, 0, 5)).IsTrue ();
       List<Point3> pts = [];
       trimmed.Discretize (pts, ETess.Fine);
       (pts[1].X < 5).IsTrue ();
-      var trimmed2 = arc.Trimmed (Lib.HalfPI, Lib.PI, true);
+
+      var trimmed2 = arc.Trimmed (Lib.PI, Lib.HalfPI).Flipped ();
       trimmed.Start.EQ (trimmed2.Start).IsTrue ();
       trimmed.End.EQ (trimmed2.End).IsTrue ();
       trimmed.Domain.Length.EQ (Lib.HalfPI);
@@ -119,14 +120,14 @@ class Curve3Tests {
    [Test (181, "Trimming of Ellipse")]
    void Test7 () {
       Ellipse3 ellipse = new (0, new CoordSystem (Point3.Zero, Vector3.XAxis, Vector3.YAxis), 8, 4, 0, Lib.TwoPI);
-      var trimmed = ellipse.Trimmed (Lib.HalfPI, Lib.PI, false);
+      var trimmed = ellipse.Trimmed (Lib.HalfPI, Lib.PI);
       trimmed.Start.EQ (new Point3 (0, 4, 0)).IsTrue ();
       trimmed.End.EQ (new Point3 (-8, 0, 0)).IsTrue ();
       List<Point3> pts = [];
       trimmed.Discretize (pts, ETess.Fine);
       (pts[1].X < 0).IsTrue ();
 
-      var trimmed2 = ellipse.Trimmed (Lib.HalfPI, Lib.PI, true);
+      var trimmed2 = ellipse.Trimmed (Lib.PI, Lib.HalfPI).Flipped ();
       trimmed.Start.EQ (trimmed2.Start).IsTrue ();
       trimmed.End.EQ (trimmed2.End).IsTrue ();
       trimmed.Domain.Length.EQ (Lib.HalfPI);
@@ -152,7 +153,7 @@ class Curve3Tests {
       Point3 expectedStart = spline.GetPoint (t1);
       Point3 expectedEnd = spline.GetPoint (t2);
 
-      var trimmed = spline.Trimmed (t1, t2, false);
+      var trimmed = spline.Trimmed (t1, t2);
       trimmed.Start.EQ (expectedStart).IsTrue ();
       trimmed.End.EQ (expectedEnd).IsTrue ();
       trimmed.Domain.Min.EQ (t1).IsTrue ();
@@ -164,7 +165,7 @@ class Curve3Tests {
       pts[0].EQ (expectedStart).IsTrue ();
       pts[^1].EQ (expectedEnd).IsTrue ();
 
-      var reversed = spline.Trimmed (t2, t1, false);
+      var reversed = spline.Trimmed (t1, t2).Flipped ();
       reversed.Start.EQ (expectedEnd).IsTrue ();
       reversed.End.EQ (expectedStart).IsTrue ();
       reversed.Domain.Min.EQ (t1).IsTrue ();
@@ -192,7 +193,7 @@ class Curve3Tests {
       Point3 expectedStart = polyline.GetPoint (t1);
       Point3 expectedEnd = polyline.GetPoint (t2);
 
-      Polyline3 trimmed = (Polyline3)polyline.Trimmed (t1, t2, false);
+      Polyline3 trimmed = (Polyline3)polyline.Trimmed (t1, t2);
       trimmed.Start.EQ (expectedStart).IsTrue ();
       trimmed.End.EQ (expectedEnd).IsTrue ();
 
@@ -206,7 +207,7 @@ class Curve3Tests {
       trimmedPts[0].EQ (expectedStart).IsTrue ();
       trimmedPts[^1].EQ (expectedEnd).IsTrue ();
 
-      Polyline3 reversed = (Polyline3)polyline.Trimmed (t2, t1, false);
+      Polyline3 reversed = (Polyline3)polyline.Trimmed (t1, t2).Flipped ();
       reversed.Start.EQ (expectedEnd).IsTrue ();
       reversed.End.EQ (expectedStart).IsTrue ();
       reversed.Domain.Min.EQ (0).IsTrue ();

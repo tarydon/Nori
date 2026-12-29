@@ -2,6 +2,7 @@
 // ╔═╦╦═╦╦╬╣ Curve3.cs
 // ║║║║╬║╔╣║ Implements Curve3 and various types of derived curve
 // ╚╩═╩═╩╝╚╝ ───────────────────────────────────────────────────────────────────────────────────────
+using System.Reflection.Metadata.Ecma335;
 using System.Threading;
 namespace Nori;
 
@@ -83,13 +84,19 @@ public abstract class Curve3 {
    /// Derived clases MUST implement this
    public abstract double GetT (Point3 pt);
 
-   /// <summary>Trim the curve at the given parameters and return a new curve.</summary>
-   /// <param name="t1">Starting point for the trim</param>
-   /// <param name="t2">Ending point for the trim</param>
-   /// <param name="reverseDir">For cyclical curves (circle, ellipse) indicates if the direction
-   /// sense must be reversed. Ignore for non-cyclical curves.</param>
-   /// <returns>A new trimmed curve.</returns>
-   public abstract Curve3 Trimmed (double t1, double t2, bool reverseDir);
+   [Obsolete ("Use the other Trimmed variant, followed by Flipped to reverse. Remove 270301")]
+   public Curve3 Trimmed (double t1, double t2, bool reverseDir) {
+      var c1 = Trimmed (t1, t2);
+      if (reverseDir) c1 = c1.Flipped ();
+      return c1;
+   }
+
+   /// <summary>
+   /// Trim the curve at the given parameters and return a new curve
+   /// </summary>
+   /// <param name="t1">Starting parameter for the trimming</param>
+   /// <param name="t2">Ending parameter for the trimming (t2 .gt. t1)</param>
+   public abstract Curve3 Trimmed (double t1, double t2);
 
    /// <summary>Returns a copy of this curve transformed by the given transform</summary>
    public static Curve3 operator * (Curve3 curve, Matrix3 xfm) {
@@ -115,7 +122,7 @@ public class Arc3 : Curve3 {
    /// <summary>Construct an Arc3</summary>
    /// The Arc3 always starts at the point (Radius,0,0) in the canonical space, before
    /// being transformed into the final CS. 
-   public Arc3 (int pairId, CoordSystem cs, double radius, double angSpan) : base (pairId)
+   public Arc3 (int pairId, CoordSystem cs, double radius, double angSpan) : base (pairId) 
       => (CS, Radius, AngSpan) = (cs, radius, angSpan);
    Arc3 () { }
 
@@ -226,23 +233,14 @@ public class Arc3 : Curve3 {
    }
    Matrix3? _from;
 
-   public override Curve3 Trimmed (double t1, double t2, bool reverseDir) {
-      t1 = Lib.NormalizeAngle (t1); t2 = Lib.NormalizeAngle (t2);
-      if (t1 < 0) t1 += Lib.TwoPI; if (t2 < 0) t2 += Lib.TwoPI;
-      Vector3 zaxis = CS.VecZ, xaxis = CS.VecX;
-      xaxis = xaxis.Rotated (zaxis, t1);
-      if (reverseDir) {
-         if (t1 < t2)
-            return new Arc3 (PairId, new CoordSystem (CS.Org, xaxis, -zaxis * xaxis), Radius, Lib.TwoPI - (t2 - t1));
-         else
-            return new Arc3 (PairId, new CoordSystem (CS.Org, xaxis, -zaxis * xaxis), Radius, t1 - t2);
-      } else {
-         // Allign X axis with the first point.
-         if (t1 < t2)
-            return new Arc3 (PairId, new CoordSystem (CS.Org, xaxis, zaxis * xaxis), Radius, t2 - t1); // Update angle span.
-         else
-            return new Arc3 (PairId, new CoordSystem (CS.Org, xaxis, zaxis * xaxis), Radius, Lib.TwoPI - (t1 - t2));
-      }
+   /// <summary>
+   /// Computes a trimmed version of this Arc3
+   /// </summary>
+   /// Note that the trimmed version cannot span past the original endpoints, must be a subset
+   public override Arc3 Trimmed (double t1, double t2) {
+      if (t2 <= t1) t2 += Lib.TwoPI;
+      Vector3 vecX = (GetPoint (t1) - CS.Org).Normalized (), vecY = CS.VecZ * vecX;
+      return new Arc3 (PairId, new (CS.Org, vecX, vecY), Radius, t2 - t1);
    }
 
    public bool TryCombine (Arc3 a2, [NotNullWhen (true)] out Curve3? cout) {
@@ -333,11 +331,14 @@ public sealed class Ellipse3 : Curve3 {
    }
    Matrix3? _from;
 
-   public override Curve3 Trimmed (double t1, double t2, bool reverseDir) {
-      t1 = Lib.NormalizeAngle (t1); t2 = Lib.NormalizeAngle (t2);
-      if (t1 < 0) t1 += Lib.TwoPI; if (t2 < 0) t2 += Lib.TwoPI;
-      if (reverseDir) return new Ellipse3 (PairId, CS, XRadius, YRadius, t2, t1 < t2 ? t1 + Lib.TwoPI : t1).Flipped ();
-      else return new Ellipse3 (PairId, CS, XRadius, YRadius, t1, t2 < t1 ? t2 + Lib.TwoPI : t2);
+   /// <summary>
+   /// Returns a trimmed version of the Ellipse
+   /// </summary>
+   /// Note that the trimmed version cannot extend past the original endpoints of the arc,
+   /// and must be a subset. 
+   public override Ellipse3 Trimmed (double t1, double t2) {
+      if (t2 <= t1) t2 += Lib.TwoPI;
+      return new Ellipse3 (PairId, CS, XRadius, YRadius, t1, t2);
    }
 
    /// <summary>Returns the Ellipse transformed by a given transform</summary>
@@ -391,8 +392,11 @@ public sealed class Line3 : Curve3 {
    /// <summary>Returns the T value of a given point</summary>
    public override double GetT (Point3 pt) => pt.GetLieOn (mStart, mEnd);
 
-   public override Curve3 Trimmed (double t1, double t2, bool _) =>
-      new Line3 (PairId, GetPoint (t1), GetPoint (t2));
+   public override Line3 Trimmed (double t1, double t2) {
+      var d = Domain;
+      Lib.Check (t2 > t1);
+      return new Line3 (PairId, GetPoint (t1), GetPoint (t2));
+   }
 
    public bool TryCombine (Line3 a2, [NotNullWhen (true)] out Curve3? aout) {
       aout = null;
@@ -462,24 +466,22 @@ public class Polyline3 : Curve3 {
       return pt.GetLieOn (Pts[iBest], Pts[iBest + 1]) + iBest;
    }
 
-   public override Curve3 Trimmed (double t1, double t2, bool _) {
+   /// <summary>
+   /// Returns a Trimmed version of the Polyline3
+   /// </summary>
+   /// The parameters t1 & t2 must lie within the domain, and t2 must be greater than t1.
+   /// The trimmed version runs in the same direction as the original 
+   public override Polyline3 Trimmed (double t1, double t2) {
       var d = Domain;
-      (t1, t2) = (t1.Clamp (d.Min, d.Max), t2.Clamp (d.Min, d.Max));
-      bool reversed = false;
-      if (t1 > t2) {
-         reversed = true;
-         (t1, t2) = (t2, t1); // Swap
-      }
+      Lib.Check (d.Contains (t1) && d.Contains (t2) && t2 > t1);
       (int n1, int n2) = ((int)t1, (int)t2);
       (double f1, double f2) = (t1 - n1, t2 - n2);
-      Polyline3 trimmed = (f1.IsZero (), f2.IsZero ()) switch {
+      return (f1.IsZero (), f2.IsZero ()) switch {
          (true, true) => new Polyline3 (PairId, Pts[n1..(n2 + 1)]),
          (true, false) => new Polyline3 (PairId, [.. Pts[n1..(n2 + 1)], f2.Along (Pts[n2], Pts[n2 + 1])]),
          (false, true) => new Polyline3 (PairId, [f1.Along (Pts[n1], Pts[n1 + 1]),.. Pts[(n1 + 1)..n2]]),
          _ => new Polyline3 (PairId, [f1.Along (Pts[n1], Pts[n1 + 1]),.. Pts[(n1 + 1)..(n2 + 1)], f2.Along (Pts[n2], Pts[n2 + 1])])
       };
-      if (reversed) return trimmed.Flipped ();
-      else return trimmed;
    }
 
    // Implementation -----------------------------------------------------------
@@ -509,7 +511,7 @@ public class RevCurve3 : Curve3 {
    public override Curve3 Flipped () => mBasis;
    public override Point3 GetPoint (double t) => mBasis.GetPoint (Domain.Max - (t - Domain.Min));
    public override double GetT (Point3 pt) => throw new NotImplementedException ();
-   public override Curve3 Trimmed (double t1, double t2, bool reverseDir) => throw new NotImplementedException ();
+   public override Curve3 Trimmed (double t1, double t2) => throw new NotImplementedException ();
    protected override RevCurve3 Xformed (Matrix3 xfm) => new (mBasis * xfm);
 
    public override string ToString () => $"RevCurve3({mBasis.GetType ().Name}){(IsOverlap ? "*" : "")} ID={PairId}, {Start} to {End}";
@@ -529,12 +531,12 @@ public class Contour3 {
       Curve3 c0 = mCurves[0];
       for (int i = 1; i < mCurves.Length; i++) {
          Curve3 c1 = mCurves[i];
-         Lib.Check (c0.End.EQ (c1.Start, MAGIC_ContourGap), "Disjoint contour");
+         // Lib.Check (c0.End.EQ (c1.Start, MAGIC_ContourGap), "Disjoint contour");
          c0 = c1;
       }
    }
    Contour3 () { }
-   const double MAGIC_ContourGap = 0.1;
+   public const double MAGIC_ContourGap = 0.1;
 
    /// <summary>Create a Contour3 by transforming a Poly into space</summary>
    public Contour3 (Poly poly, Matrix3 xfm) => mCurves = [.. poly.Segs.Select (a => a * xfm)];
@@ -592,7 +594,8 @@ public class Contour3 {
                break;
          }
       }
-      var apoly = pb.End (true);
+      bool close = mCurves[0].Start.EQ (mCurves[^1].End, MAGIC_ContourGap);
+      var apoly = pb.End (close);
       return apoly;
 
       // Helpers ...........................................

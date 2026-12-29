@@ -21,7 +21,7 @@ class TStepTess : IDisposable {
    void Test2 () => Test ("5X-039", 16112, 16210, 20249, 19399);
 
    void Test (string s, params int[] ids) {
-      var reader = new STEPReader (NT.File ($"STEP/{s}.stp"));
+      var reader = new STEPReader (NT.File ($"STEP/{s}.stp")) { ImportSpaceCurves = false };
       reader.OnlyTheseFaces.AddRange (ids);
       var model = reader.Load ();
       model.Ents.Count.Is (ids.Length);

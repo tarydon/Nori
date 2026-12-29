@@ -96,9 +96,9 @@ class AuType {
             }
             break;
 
-         case EAuTypeKind.Enum:
-            mSkipValue = Enum.ToObject (type, 0);
-            break;
+         //case EAuTypeKind.Enum:
+         //   mSkipValue = Enum.ToObject (type, 0);
+         //   break;
       }
    }
 

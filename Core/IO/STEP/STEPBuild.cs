@@ -52,63 +52,99 @@ public partial class STEPReader {
    // Build implementation routines --------------------------------------------
    // Loads a free-space curve into the mEnts list
    void BContour (int curve) {
+      if (!ImportSpaceCurves) return;
       var tup = Data[curve];
       List<Curve3> curves = [];
+
+      double gap = Contour3.MAGIC_ContourGap / mScale;
       switch (tup.Kind) {
          case CARTESIAN_POINT: break;
          case COMPOSITE_CURVE:
             foreach (var n in Ints2[tup.Index]) {
                var oedge = OEdge[GetIndex (n, COMPOSITE_CURVE_SEGMENT)];
-               curves.Add (BTrimCurve (oedge.Edge));
+               var c1 = BTrimCurve (oedge.Edge);
+               if (!AddCurve (c1)) { MakeContour (); AddCurve (c1); }
             }
             break;
          case TRIMMED_CURVE: curves.Add (BTrimCurve (curve)); break;
          default: throw new BadCaseException (tup.Kind);
       }
-      if (curves.Count == 0) return; 
+      MakeContour ();
 
-      if (mScale != 1) {
-         var xfm = Matrix3.Scaling (mScale);
-         for (int i = 0; i < curves.Count; i++) curves[i] *= xfm;
+      // Helper ............................................
+      bool AddCurve (Curve3 c1, bool recurse = false) {
+         // If no curves exist yet, we can add this one
+         if (curves.Count == 0) { curves.Add (c1); return true; }
+         // If this joins up nicely with the previous curve, we can add it in
+         Curve3 c0 = curves[^1]; if (c0.End.EQ (c1.Start, gap)) { curves.Add (c1); return true; }
+         // If we can get it working by flipping this, we can add it in
+         if (c0.End.EQ (c1.End, gap)) { curves.Add (c1.Flipped ()); return true; }
+         if (curves.Count > 1 || recurse) return false;
+
+         // We might be able to fix by flipping the first curve
+         if (c0.Start.EQ (c1.End) || c0.Start.EQ (c1.Start)) {
+            curves[0] = c0.Flipped ();
+            return AddCurve (c1, true);
+         }
+         return false;
       }
-      mEnts.Add (new E3Contour (curve, new ([.. curves])));
+
+      void MakeContour () {
+         if (curves.Count == 0) return;
+         if (mScale != 1) {
+            var xfm = Matrix3.Scaling (mScale);
+            for (int i = 0; i < curves.Count; i++) curves[i] *= xfm;
+         }
+         mEnts.Add (new E3Contour (curve, new ([.. curves])));
+         curves.Clear ();
+      }
    }
 
    Curve3 BTrimCurve (int curve) {
       var tcurve = TrimmedCurve[GetIndex (curve, TRIMMED_CURVE)];
       var (kind, index) = Data[tcurve.Curve];
+      Curve3 untrimmed;
       switch (kind) {
          case LINE:
             Line line = Line[index];
-            return new Line3 (0, GetPt (line, tcurve.Start), GetPt (line, tcurve.End));
+            Point3 org = Point3[GetIndex (line.ROrigin, CARTESIAN_POINT)];
+            Vector va = Vector[GetIndex (line.RVector, VECTOR)];
+            Vector3 vec = Vector3[GetIndex (va.RDir, DIRECTION)] * va.Length;
+            untrimmed = new Line3 (0, org, org + vec);
+            break;
          case CIRCLE:
             Circle circle = Circle[index];
             CoordSystem cs0 = MakeCoordSys (circle.CoordSys);
-            Arc3 arc0 = new (0, cs0, circle.Radius, Lib.TwoPI);
-            double s = tcurve.Start.Parameter, e = tcurve.End.Parameter;
-            if (s.IsNan) s = arc0.GetT (Point3[GetIndex (tcurve.Start.Cartesian, CARTESIAN_POINT)]);
-            if (e.IsNan) e = arc0.GetT (Point3[GetIndex (tcurve.End.Cartesian, CARTESIAN_POINT)]);
-            if (e <= s) e += Lib.TwoPI;
-            Vector3 vecx = (arc0.GetPoint (s) - cs0.Org).Normalized ();
-            Vector3 vecy = cs0.VecZ * vecx;
-            return new Arc3 (0, new (cs0.Org, vecx, vecy), circle.Radius, e - s);
+            untrimmed = new Arc3 (0, cs0, circle.Radius, Lib.TwoPI);
+            break;
          case B_SPLINE_CURVE_WITH_KNOTS:
             BSplineCurve spline = SplineCurve[index];
             mTmpPts.Clear (); mTmpDouble.Clear ();
             foreach (var n in spline.Pts) mTmpPts.Add (Point3[GetIndex (n, CARTESIAN_POINT)]);
             var knots = GetKnots (spline.Multiplicities, spline.Knots);
-            return new NurbsCurve3 (0, [.. mTmpPts], knots, []);
+            untrimmed = new NurbsCurve3 (0, [.. mTmpPts], knots, []);
+            break;
          default: throw new BadCaseException (kind);
       }
 
+      bool flip = tcurve.Reverse;
+      double t0 = GetT (untrimmed, tcurve.Start), t1 = GetT (untrimmed, tcurve.End);
+      if (t1 < t0) {
+         if (kind == CIRCLE) t1 += Lib.TwoPI;
+         else { (t0, t1) = (t1, t0); flip = !flip; }
+      }
+      Curve3 trimmed = untrimmed;
+      if (!untrimmed.Domain.EQ (new (t0, t1))) trimmed = untrimmed.Trimmed (t0, t1);
+      if (flip) trimmed = trimmed.Flipped ();
+      return trimmed;
+
       // Helpers ...........................................
-      Point3 GetPt (Line line, TCNode node) {
-         if (node.Cartesian >= 0)
-            return Point3[GetIndex (node.Cartesian, CARTESIAN_POINT)];
-         Point3 org = Point3[GetIndex (line.ROrigin, CARTESIAN_POINT)];
-         Vector va = Vector[GetIndex (line.RVector, VECTOR)];
-         Vector3 vec = Vector3[GetIndex (va.RDir, DIRECTION)] * va.Length;
-         return org + vec * node.Parameter;
+      double GetT (Curve3 curve, TCNode node) {
+         double t = node.Parameter;
+         if (curve is Arc3) t *= mAngScale;
+         if (!t.IsNan) return t;
+         Point3 pt = Point3[GetIndex (node.Cartesian, CARTESIAN_POINT)];
+         return curve.GetT (pt);
       }
    }
 
@@ -137,8 +173,6 @@ public partial class STEPReader {
    List<Ent3> mEnts = [];
    double mScale = 1, mAngScale = 1, mFudge = 0.01;
    bool mMultiBody;
-
-   public readonly List<int> OnlyTheseFaces = [];
 
    // Builds a face (surface), given a pointer to an ADVANCED_FACE. 
    Ent3 DoFace (int nFace) {

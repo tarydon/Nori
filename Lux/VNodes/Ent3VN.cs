@@ -26,9 +26,10 @@ public class E3ContourVN (E3Contour mContour) : Ent3VN (mContour) {
    }
 
    public override void Draw () {
+      Lux.Color = Color4.Yellow;
       List<Point3> pts = ListPool<Point3>.Borrow ();
       try {
-         mContour.Contour.Discretize (pts, Ent3.MeshQuality);
+         mContour.Contour.Discretize (pts, ETess.VeryFine);
          Lux.LineStrip (pts.AsSpan ());
       } finally {
          ListPool<Point3>.Return (pts);
