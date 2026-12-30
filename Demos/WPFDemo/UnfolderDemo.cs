@@ -10,7 +10,9 @@ class UnfolderDemo : Scene2 {
       Lib.Tessellate = Tess2D.Process;
       BgrdColor = new Color4 (64, 68, 72);
       Root = new UBaseVN ();
-      Files = Directory.GetFiles ($"{Lib.DevRoot}/TData/STEP", "S*.stp");
+      Files = ["S00143", "S00176", "S00178", "S00666", "S00768", "S00944", "S01004", "S01094", "S04276", "S06298"];
+      for (int i = 0; i < Files.Length; i++)
+         Files[i] = $"{Lib.DevRoot}/TData/STEP/{Files[i]}.stp";
       mDisp = Hub.Keyboard.Keys.Where (a => a.IsPress (EKey.Space)).Subscribe (NextFile);
    }
    IDisposable mDisp;
@@ -59,7 +61,7 @@ class SurfModelScene : Scene3 {
    IDisposable mDisp;
 
    public void Draw () {
-      mModel = new STEPReader (UnfolderDemo.Files[UnfolderDemo.NFile]).Load ();
+      mModel = new STEPReader (UnfolderDemo.Files[UnfolderDemo.NFile]) { ImportSpaceCurves = false }.Load ();
       Bound = mModel.Bound; ZoomExtents ();
       Root = new GroupVN ([new Model3VN (mModel), new SimpleVN (DrawText) { Streaming = true }]);
    }

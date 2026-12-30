@@ -16,6 +16,7 @@ public partial class MainWindow : Window {
    }
 
    void OnLuxReady () {
+      Lib.Tessellate = Tess2D.Process;
       TraceVN.TextColor = Color4.Yellow;
       new SceneManipulator ();
    }
