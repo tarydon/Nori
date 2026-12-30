@@ -14,11 +14,21 @@ class TStepTess : IDisposable {
 
    public void Dispose () => Ent3.MeshQuality = mTessQuality;
 
-   [Test (267, "Fast Cylinder Tess - 1")]
+   [Test (267, "Fast Cylinder Tess 1 : S00768")]
    void Test1 () => Test ("S00768", 1237, 1272, 1240, 1262);
 
-   [Test (268, "Fast Cylinder Tess - 2")]
+   [Test (268, "Fast Cylinder Tess 2 : 5X-039")]
    void Test2 () => Test ("5X-039", 16112, 16210, 20249, 19399);
+
+   [Test (273, "Fast SweptSurface Tess : S00604")]
+   void Test3 () {
+      try {
+         Ent3.MeshQuality = ETess.Medium;
+         Test ("S00604", 1125, 1721, 400, 1214);
+      } finally {
+         Ent3.MeshQuality = ETess.Coarse;
+      }
+   }
 
    void Test (string s, params int[] ids) {
       var reader = new STEPReader (NT.File ($"STEP/{s}.stp")) { ImportSpaceCurves = false };

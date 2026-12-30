@@ -118,7 +118,7 @@ public partial class MainWindow : Window {
          Lib.Trace ($"File missing: {file}");
          return;
       }
-      E3Surface.MeshQuality = ETess.Fine;
+      E3Surface.MeshQuality = ETess.Medium;
       TraceVN.It.Clear ();
       Lib.Whiteboard["FILENAME"] = Path.GetFileNameWithoutExtension (file);
       var sw = new Stopwatch ();
@@ -246,6 +246,8 @@ class STEPScene : Scene3 {
             int u = nurb.UCtl, v = nurb.VCtl;
             sb.AppendLine ($"Control: {u} x {v}");
          }
+         if (ent is E3SweptSurface swept) 
+            sb.AppendLine ($"Genetrix: {swept.Generatrix}");
          var str2 = sb.ToString ();
          Lib.Trace (str2);
 

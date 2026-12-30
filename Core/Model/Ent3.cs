@@ -213,9 +213,7 @@ public sealed class E3Contour : Ent3 {
    /// <summary>The underlying contour we're displaying</summary>
    public readonly Contour3 Contour;
 
-   /// <summary>
-   /// The underlying curves of the contour
-   /// </summary>
+   /// <summary>The underlying curves of the contour</summary>
    public ImmutableArray<Curve3> Curves => Contour.Curves;
 
    /// <summary>The Bound of the Contour3</summary>

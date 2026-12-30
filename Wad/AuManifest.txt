@@ -109,7 +109,7 @@ E3SweptSurface
 E3Mesh
   Mesh
 RevCurve3
-  Basis
+  Basis.Binary
 Block3
   Name Origin Color Ents
 E3Cone

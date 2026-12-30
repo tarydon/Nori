@@ -546,6 +546,7 @@ public class Contour3 {
          // The endpoint of curve N is also the start point of curve N + 1
          if (i < mCurves.Length - 1) pts.RemoveLast ();
       }
+      if (pts[0].DistTo (pts[^1]) < MAGIC_ContourGap) pts.RemoveLast ();
    }
 
    /// <summary>Project the Contour3 into a</summary>

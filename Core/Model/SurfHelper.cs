@@ -128,7 +128,13 @@ class SurfaceMesher (E3Surface surf) {
 
    // This does a 'vertically biased' triangulation of a simple CCW polygon
    // without holes, sweeping from left to right. 
-   static bool VertTessellate (ReadOnlySpan<Point2> pts, List<int> tris, int sign) {
+   static bool VertTessellate (ReadOnlySpan<Point2> pts, List<int> tris, int ssign) {
+
+      var dwg = new Dwg2 ();  // REMOVETHIS
+      foreach (var pt in pts) dwg.Add (pt);
+      dwg.Add (Poly.Lines (pts.ToArray (), true));
+      DXFWriter.Save (dwg, "c:/etc/test.dxf");
+
       // Find the leftmost vertex, preferring the upper one
       int left = 0, n = pts.Length;
       if (pts[0].EQ (pts[n - 1])) n--;
@@ -141,6 +147,7 @@ class SurfaceMesher (E3Surface surf) {
       int t = left, b = left;
       if (pts[Prev (left)].X < pts[Next (left)].X) t = Prev (left);
       else b = Next (left);
+      int sign = (pts[t].Y < pts[b].Y) ? -1 : 1;
 
       // Sweep rightwards, preferring the leftmost candidate
       for (int i = 0; i < n - 2; i++) {

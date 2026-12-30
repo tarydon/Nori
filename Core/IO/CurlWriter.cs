@@ -40,7 +40,7 @@ public class CurlWriter {
             B.Write ("{\n"u8);
             foreach (var af in at.Fields) {
                object? value = af.GetValue (obj);
-               if (af.SkipWriting (value)) continue;
+               if (af.SkipWriting (value) || af.Tactic == ECurlTactic.Binary) continue;
                af.WriteLabel (B);
                switch (af.Tactic) {
                   case ECurlTactic.ByName: af.WriteByName (B, value); break;

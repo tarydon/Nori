@@ -64,7 +64,6 @@ class AuType {
             }
             mFields = [.. fields.OrderBy (a => a.Sort)];
             break;
-
          // For an AuPrimitive field, we find the reader and writer methods using
          // reflection and hold onto them
          case EAuTypeKind.AuPrimitive:
@@ -77,7 +76,6 @@ class AuType {
                _ => null
             };
             break;
-
          // For .Net primitive types, we set up the 'skip value' (the default value
          // that is not serialized but implicit)
          case EAuTypeKind.Primitive:
@@ -88,14 +86,12 @@ class AuType {
                _ => null
             };
             break;
-
          case EAuTypeKind.List:
             switch (type.Name) {
                case "ImmutableArray`1": IsImmutableArray = true; break;
                case "Ledger`1": CurrentElem = type.GetProperty ("Current"); break;
             }
             break;
-
          case EAuTypeKind.Enum:
             mSkipValue = Enum.ToObject (type, 0);
             break;
@@ -454,6 +450,7 @@ class AuType {
                else if (w.EndsWith (".Name")) (w, tactic) = (w[..^5], ECurlTactic.ByName);
                else if (w.EndsWith (".Id")) (w, tactic) = (w[..^3], ECurlTactic.ById);
                else if (w.EndsWith (".NoSkip")) (w, tactic) = (w[..^7], ECurlTactic.NeverSkip);
+               else if (w.EndsWith (".Binary")) (w, tactic) = (w[..^7], ECurlTactic.Binary);
                tactics.Add ($"{tname}.{w}", (tactic, ++n));
             }
          } else {
@@ -604,5 +601,5 @@ enum EAuTypeKind { Unknown, Object, Primitive, AuPrimitive, Enum, List, Dictiona
 
 #region enum ECurlTactic ---------------------------------------------------------------------------
 /// <summary>The curl tactics to be used for a particular field</summary>
-enum ECurlTactic { Std, Skip, ByName, ById, Uplink, NeverSkip }
+enum ECurlTactic { Std, Skip, ByName, ById, Uplink, NeverSkip, Binary }
 #endregion

@@ -42,6 +42,13 @@ class StepTests {
       }
    }
 
+   [Test (272, "S05403 - Import of SweptSurface")]
+   void Test6 () {
+      var model = new STEPReader (NT.File ("STEP/S05403.stp")).Load ();
+      CurlWriter.Save (model, NT.TmpCurl, "S05403.stp");
+      Assert.TextFilesEqual (NT.File ("STEP/DUMP/S05403.curl"), NT.TmpCurl);
+   }
+
    void TestXYEtch (string file, int minSegs, bool checkPlanar = true) {
       var sr = new STEPReader (NT.File ($"STEP/{file}.stp"));
       var model = sr.Load ();

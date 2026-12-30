@@ -69,7 +69,7 @@ public class ConsoleTestCallback : ITestCallback {
    }
 
    public void EndTest (Test test, int cDone, int cTotal, TimeSpan elapsed)
-      => Title = $"Nori.Test {cDone}/{cTotal}. {Math.Round (elapsed.TotalSeconds)} seconds";
+      => Title = $"Nori.Test  \u25CF  {cDone}/{cTotal}  \u25CF  {Math.Round (elapsed.TotalSeconds)} seconds";
 
    public void End (int cTotal, int cFailed, int cCrashed, int cSkipped, TimeSpan elapsed) {
       ForegroundColor = White; BackgroundColor = DarkBlue;
