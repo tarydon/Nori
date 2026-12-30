@@ -1,8 +1,5 @@
 (Dwg2){
-  Layers:[
-    { Name:0 Color:Black Linetype:Continuous }
-    { Name:DIMENSION Color:Black Linetype:Continuous }*
-  ]
+  Layers:[ { Name:0 Color:Black } { Name:DIMENSION Color:Black }* ]
   Styles:[ { Name:STANDARD Font:SIMPLEX XScale:1 } ]
   DimStyles:[
     {

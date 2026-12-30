@@ -1,15 +1,15 @@
 (Dwg2){
   Layers:[
-    { Name:0 Color:White Linetype:Continuous }*
-    { Name:Dimensions Color:White Linetype:Continuous }
-    { Name:$CONSTRUCTION Color:#4F0000 Linetype:Continuous }
-    { Name:PDF_Hatching Color:White Linetype:Continuous }
-    { Name:PDF_Brickwall Color:White Linetype:Continuous }
-    { Name:PDF_Htching Color:White Linetype:Continuous }
-    { Name:"PDF_Steel Angle" Color:White Linetype:Continuous }
-    { Name:PDF_Text Color:White Linetype:Continuous }
-    { Name:ASHADE Color:White Linetype:Continuous }
-    { Name:Defpoints Color:White Linetype:Continuous }
+    { Name:0 Color:White }*
+    { Name:Dimensions Color:White }
+    { Name:$CONSTRUCTION Color:#4F0000 }
+    { Name:PDF_Hatching Color:White }
+    { Name:PDF_Brickwall Color:White }
+    { Name:PDF_Htching Color:White }
+    { Name:"PDF_Steel Angle" Color:White }
+    { Name:PDF_Text Color:White }
+    { Name:ASHADE Color:White }
+    { Name:Defpoints Color:White }
   ]
   Styles:[
     { Name:Standard Font:arial.ttf XScale:1 }
@@ -25,7 +25,6 @@
       TextSize:4.270145
       DimGap:1.5
       TextPos:Centered
-      Flags:Nil
       LinDecimal:2
       AngDecimal:2
       Style:Standard

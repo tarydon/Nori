@@ -181,9 +181,7 @@ public class NurbsCurve3 : Curve3 {
       public int Level;
    }
 
-   /// <summary>
-   /// Returns a trimmed version of this NurbsCurve3
-   /// </summary>
+   /// <summary>Returns a trimmed version of this NurbsCurve3</summary>
    /// The trim parameters must be within the original domain of the NURBS curve, and
    /// t2 must be > t1. If a reversed curve is required, follow this with a Flipped() call
    public override NurbsCurve3 Trimmed (double t1, double t2) {

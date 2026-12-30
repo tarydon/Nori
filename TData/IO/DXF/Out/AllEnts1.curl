@@ -1,8 +1,5 @@
 (Dwg2){
-  Layers:[
-    { Name:0 Color:White Linetype:Continuous }*
-    { Name:Defpoints Color:White Linetype:Continuous }
-  ]
+  Layers:[ { Name:0 Color:White }* { Name:Defpoints Color:White } ]
   Styles:[
     { Name:Standard Font:simplex XScale:1 }
     { Name:Annotative Font:arial.ttf XScale:1 }

@@ -1,11 +1,11 @@
 (Dwg2){
   Layers:[
-    { Name:0 Color:White Linetype:Continuous }*
-    { Name:DEFAULT Color:White Linetype:Continuous }
-    { Name:AUTO_-_HIDE Color:Black Linetype:Continuous }
-    { Name:MARK Color:White Linetype:Continuous }
-    { Name:DV1_MARK Color:White Linetype:Continuous }
-    { Name:DV1_DEFAULT Color:White Linetype:Continuous }
+    { Name:0 Color:White }*
+    { Name:DEFAULT Color:White }
+    { Name:AUTO_-_HIDE Color:Black }
+    { Name:MARK Color:White }
+    { Name:DV1_MARK Color:White }
+    { Name:DV1_DEFAULT Color:White }
   ]
   Styles:[ { Name:Standard Font:txt XScale:1 } ]
   DimStyles:[

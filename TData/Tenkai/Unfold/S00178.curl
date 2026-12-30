@@ -1,5 +1,5 @@
 (Dwg2){
-  Layers:[ { Name:0 Color:Black Linetype:Continuous }* ]
+  Layers:[ { Name:0 Color:Black }* ]
   Ents:[
     (E2Poly){
       Layer:0

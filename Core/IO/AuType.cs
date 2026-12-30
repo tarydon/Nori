@@ -96,9 +96,9 @@ class AuType {
             }
             break;
 
-         //case EAuTypeKind.Enum:
-         //   mSkipValue = Enum.ToObject (type, 0);
-         //   break;
+         case EAuTypeKind.Enum:
+            mSkipValue = Enum.ToObject (type, 0);
+            break;
       }
    }
 
@@ -453,6 +453,7 @@ class AuType {
                else if (w[0] == '^') (w, tactic) = (w[1..], ECurlTactic.Uplink);
                else if (w.EndsWith (".Name")) (w, tactic) = (w[..^5], ECurlTactic.ByName);
                else if (w.EndsWith (".Id")) (w, tactic) = (w[..^3], ECurlTactic.ById);
+               else if (w.EndsWith (".NoSkip")) (w, tactic) = (w[..^7], ECurlTactic.NeverSkip);
                tactics.Add ($"{tname}.{w}", (tactic, ++n));
             }
          } else {
@@ -555,6 +556,7 @@ class AuField {
    /// of the underlying type (for example, Color4.Nil is the skip value for the Color4 type)
    public bool SkipWriting ([NotNullWhen (false)] object? value) {
       if (value == null || Tactic == ECurlTactic.Uplink) return true;
+      if (Tactic == ECurlTactic.NeverSkip) return false;
       if (Equals (value, mFieldType.SkipValue)) return true;
       if (value is double { IsNan: true }) return true; 
       return false;
@@ -602,5 +604,5 @@ enum EAuTypeKind { Unknown, Object, Primitive, AuPrimitive, Enum, List, Dictiona
 
 #region enum ECurlTactic ---------------------------------------------------------------------------
 /// <summary>The curl tactics to be used for a particular field</summary>
-enum ECurlTactic { Std, Skip, ByName, ById, Uplink }
+enum ECurlTactic { Std, Skip, ByName, ById, Uplink, NeverSkip }
 #endregion

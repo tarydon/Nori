@@ -213,6 +213,11 @@ public sealed class E3Contour : Ent3 {
    /// <summary>The underlying contour we're displaying</summary>
    public readonly Contour3 Contour;
 
+   /// <summary>
+   /// The underlying curves of the contour
+   /// </summary>
+   public ImmutableArray<Curve3> Curves => Contour.Curves;
+
    /// <summary>The Bound of the Contour3</summary>
    public override Bound3 Bound => Bound3.Cached (ref _bound, () => GetBound (Matrix3.Identity));
    Bound3 _bound = new ();

@@ -91,9 +91,7 @@ public abstract class Curve3 {
       return c1;
    }
 
-   /// <summary>
-   /// Trim the curve at the given parameters and return a new curve
-   /// </summary>
+   /// <summary>Trim the curve at the given parameters and return a new curve</summary>
    /// <param name="t1">Starting parameter for the trimming</param>
    /// <param name="t2">Ending parameter for the trimming (t2 .gt. t1)</param>
    public abstract Curve3 Trimmed (double t1, double t2);
@@ -233,9 +231,7 @@ public class Arc3 : Curve3 {
    }
    Matrix3? _from;
 
-   /// <summary>
-   /// Computes a trimmed version of this Arc3
-   /// </summary>
+   /// <summary>Computes a trimmed version of this Arc3</summary>
    /// Note that the trimmed version cannot span past the original endpoints, must be a subset
    public override Arc3 Trimmed (double t1, double t2) {
       if (t2 <= t1) t2 += Lib.TwoPI;
@@ -331,9 +327,7 @@ public sealed class Ellipse3 : Curve3 {
    }
    Matrix3? _from;
 
-   /// <summary>
-   /// Returns a trimmed version of the Ellipse
-   /// </summary>
+   /// <summary>Returns a trimmed version of the Ellipse</summary>
    /// Note that the trimmed version cannot extend past the original endpoints of the arc,
    /// and must be a subset. 
    public override Ellipse3 Trimmed (double t1, double t2) {
@@ -466,9 +460,7 @@ public class Polyline3 : Curve3 {
       return pt.GetLieOn (Pts[iBest], Pts[iBest + 1]) + iBest;
    }
 
-   /// <summary>
-   /// Returns a Trimmed version of the Polyline3
-   /// </summary>
+   /// <summary>Returns a Trimmed version of the Polyline3</summary>
    /// The parameters t1 & t2 must lie within the domain, and t2 must be greater than t1.
    /// The trimmed version runs in the same direction as the original 
    public override Polyline3 Trimmed (double t1, double t2) {

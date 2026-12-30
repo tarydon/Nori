@@ -26,14 +26,10 @@ public partial class STEPReader {
    }
 
    // Properties ---------------------------------------------------------------
-   /// <summary>
-   /// If this is set, free-space curves are imported as well (on by default)
-   /// </summary>
+   /// <summary>If this is set, free-space curves are imported as well (on by default)</summary>
    public bool ImportSpaceCurves = true;
 
-   /// <summary>
-   /// If some values are added into this list, only those faces are imported
-   /// </summary>
+   /// <summary>If some values are added into this list, only those faces are imported</summary>
    /// These are the indices of the ADVANCED_FACE or FACE_SURFACE entities corresponding
    /// to the faces. If this list is empty, all faces are imported
    public readonly List<int> OnlyTheseFaces = [];

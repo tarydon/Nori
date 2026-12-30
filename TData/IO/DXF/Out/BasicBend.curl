@@ -1,6 +1,6 @@
 (Dwg2){
   Layers:[
-    { Name:0 Color:#33 Linetype:Continuous }*
+    { Name:0 Color:#33 }*
     { Name:Bend Color:#008100 Linetype:Dot }
     { Name:MBend Color:#008100 Linetype:DashDotDot }
   ]

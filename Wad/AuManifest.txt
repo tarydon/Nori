@@ -1,7 +1,7 @@
 Dwg2
   Layers Styles DimStyles Blocks -Bound Ents -FillInterior Grid -CurrentDimStyle -CurrentStyle Props
 DimStyle2
-  Name ArrowSize ExtOffset ExtExtend TextSize DimCen DimGap TextPos Flags LinDecimal AngDecimal Style.Name
+  Name ArrowSize ExtOffset ExtExtend TextSize DimCen DimGap TextPos.NoSkip Flags LinDecimal AngDecimal Style.Name
 Layer2
   Name Color Linetype Invisible
 Grid2
@@ -22,8 +22,6 @@ E2Solid
   Pts
 E2Insert
   -Block ^Dwg BlockName Pt Angle XScale YScale -Bound
-E2Dimension
-  -Bound -DimSettings Ents
 E2Dim2P
    A B C Angle Text
 E2DimAngle
@@ -75,7 +73,7 @@ Polyline3
 E3Contour
   Curves
 E2Dim
-  -Bound Ents Kind Pts Style.Name Text
+  -Bound Ents Kind.NoSkip Pts Style.Name Text
 E2Dim3PAngle
 E2DimAngular
 E2DimRad

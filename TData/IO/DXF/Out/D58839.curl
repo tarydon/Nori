@@ -1,13 +1,13 @@
 (Dwg2){
   Layers:[
-    { Name:0 Color:White Linetype:Continuous }
-    { Name:AM_BOR Color:White Linetype:Continuous }
-    { Name:axis Color:Magenta Linetype:Continuous }
-    { Name:dimension Color:Red Linetype:Continuous }*
-    { Name:"Bend Centerline (ISO)" Color:#BE Linetype:Continuous }
-    { Name:"Visible (ISO)" Color:White Linetype:Continuous }
-    { Name:"Visible Narrow (ISO)" Color:White Linetype:Continuous }
-    { Name:text Color:Yellow Linetype:Continuous }
+    { Name:0 Color:White }
+    { Name:AM_BOR Color:White }
+    { Name:axis Color:Magenta }
+    { Name:dimension Color:Red }*
+    { Name:"Bend Centerline (ISO)" Color:#BE }
+    { Name:"Visible (ISO)" Color:White }
+    { Name:"Visible Narrow (ISO)" Color:White }
+    { Name:text Color:Yellow }
   ]
   Styles:[ { Name:STANDARD Font:txt XScale:1 } { Name:ACISOTS Font:txt XScale:1 } ]
   DimStyles:[

@@ -1,9 +1,6 @@
 ; T002
 (Drawing){
   Name:FloorPlan
-  Layers:[
-    { Name:Std Color:Black Linetype:Continuous }
-    { Name:Bend Color:Blue Linetype:Dash }
-  ]
+  Layers:[ { Name:Std Color:Black } { Name:Bend Color:Blue Linetype:Dash } ]
   Shapes:[ (Circle){ Layer:Std Pos:1,2 Radius:3 } (Square){ Layer:Bend Pos:4,5 Size:6 } ]
 }
