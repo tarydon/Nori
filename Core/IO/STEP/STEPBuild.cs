@@ -100,33 +100,37 @@ public partial class STEPReader {
       }
    }
 
-   Curve3 BTrimCurve (int curve) {
-      var tcurve = TrimmedCurve[GetIndex (curve, TRIMMED_CURVE)];
-      var (kind, index) = Data[tcurve.Curve];
-      Curve3 untrimmed;
+   Curve3 BRawCurve (int curve) {
+      var (kind, index) = Data[curve];
       switch (kind) {
          case LINE:
             Line line = Line[index];
             Point3 org = Point3[GetIndex (line.ROrigin, CARTESIAN_POINT)];
             Vector va = Vector[GetIndex (line.RVector, VECTOR)];
             Vector3 vec = Vector3[GetIndex (va.RDir, DIRECTION)] * va.Length;
-            untrimmed = new Line3 (0, org, org + vec);
-            break;
-         case CIRCLE:
-            Circle circle = Circle[index];
-            CoordSystem cs0 = MakeCoordSys (circle.CoordSys);
-            untrimmed = new Arc3 (0, cs0, circle.Radius, Lib.TwoPI);
-            break;
+            return new Line3 (0, org, org + vec);
          case B_SPLINE_CURVE_WITH_KNOTS:
             BSplineCurve spline = SplineCurve[index];
             mTmpPts.Clear (); mTmpDouble.Clear ();
             foreach (var n in spline.Pts) mTmpPts.Add (Point3[GetIndex (n, CARTESIAN_POINT)]);
             var knots = GetKnots (spline.Multiplicities, spline.Knots);
-            untrimmed = new NurbsCurve3 (0, [.. mTmpPts], knots, []);
-            break;
+            return new NurbsCurve3 (0, [.. mTmpPts], knots, []);
+         case CIRCLE:
+            Circle circle = Circle[index];
+            CoordSystem cs0 = MakeCoordSys (circle.CoordSys);
+            return new Arc3 (0, cs0, circle.Radius, Lib.TwoPI);
+         case ELLIPSE:
+            Ellipse ell = Ellipse[index];
+            var cs = MakeCoordSys (ell.CoordSys);
+            return new Ellipse3 (0, cs, ell.RMajor, ell.RMinor, 0, Lib.TwoPI);
          default: throw new BadCaseException (kind);
       }
+   }
 
+   Curve3 BTrimCurve (int curve) {
+      var tcurve = TrimmedCurve[GetIndex (curve, TRIMMED_CURVE)];
+      Curve3 untrimmed = BRawCurve (tcurve.Curve);
+      var kind = Data[tcurve.Curve].Kind;
       bool flip = tcurve.Reverse;
       double t0 = GetT (untrimmed, tcurve.Start), t1 = GetT (untrimmed, tcurve.End);
       if (t1 < t0) {
@@ -222,7 +226,16 @@ public partial class STEPReader {
             return DoQuasiSurface (nFace, face.Surface, trims, face.Reverse);
          case COMPOUND:
             return DoNURBSurface (nFace, face.Surface, trims, face.Reverse);
-         case SURFACE_OF_LINEAR_EXTRUSION or SURFACE_OF_REVOLUTION or OFFSET_SURFACE:
+         case SURFACE_OF_LINEAR_EXTRUSION:
+            var tr = TwoRef[index];
+            Curve3 genetrix = BRawCurve (tr.Item1);
+            Vector va = Vector[GetIndex (tr.Item2, VECTOR)];
+            Vector3 vec = Vector3[GetIndex (va.RDir, DIRECTION)] * va.Length;
+            var (vecx, vecy) = Geo.GetXYFromZ (vec);
+            var sweepCS = new CoordSystem (genetrix.Start, vecx, vecy);
+            genetrix *= Matrix3.From (in sweepCS);
+            return new E3SweptSurface (nFace, trims, sweepCS, genetrix);
+         case SURFACE_OF_REVOLUTION or OFFSET_SURFACE:
             return null!;  // TO-DO support these
       }
       throw new STEPException (16, kind);

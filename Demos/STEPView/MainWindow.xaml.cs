@@ -118,12 +118,11 @@ public partial class MainWindow : Window {
          Lib.Trace ($"File missing: {file}");
          return;
       }
-      E3Surface.MeshQuality = ETess.Coarse;
+      E3Surface.MeshQuality = ETess.Fine;
       TraceVN.It.Clear ();
       Lib.Whiteboard["FILENAME"] = Path.GetFileNameWithoutExtension (file);
       var sw = new Stopwatch ();
       var sr = new STEPReader (mFile = file);
-      // sr.OnlyTheseFaces.Add (19487);
       var model = sr.Load ();
       var loadTime = sw.ElapsedMilliseconds;
       mModel = model;
@@ -131,9 +130,7 @@ public partial class MainWindow : Window {
       int tris = 0;
       foreach (var es in model.Ents.OfType<E3Surface> ())
          tris += es.Mesh.Triangle.Length / 3;
-
-      //mModel.Ents.RemoveIf (a => a is not E3Cylinder);
-      //mModel.Ents.Where (a => a is E3Surface surf && surf.IsFastTess).ForEach (a => a.IsSelected = true);
+      mModel.Ents.Where (a => a is E3SweptSurface).ForEach (a => a.IsSelected = true);
 
       Vector2 pan = Vector2.Zero;
       double xr = 0, zr = 0, zoom = 0;
@@ -254,7 +251,7 @@ class STEPScene : Scene3 {
 
          mSelected.ForEach (a => a.IsSelected = false); mSelected.Clear ();
          ent.IsSelected = true; mSelected.Add (ent);
-         mTessView.Ents = mSelected.OfType<E3Surface> ().ToArray ();
+         mTessView.Ents = [.. mSelected.OfType<E3Surface> ()];
       }
    }
 
@@ -279,7 +276,6 @@ class TessViewer : VNode {
       Lux.Color = Color4.Gray (64);
       Lux.LineWidth = 1f;
       foreach (var ec in mEnts) {
-         ec.IsTranslucent = true;
          var mesh = ec.Mesh;
          var nodes = mesh.Vertex;
          var tris = mesh.Triangle;
@@ -291,7 +287,7 @@ class TessViewer : VNode {
             }
          }
       }
-      // Lux.Lines (mWire.AsSpan ());
+      Lux.Lines (mWire.AsSpan ());
 
       Lux.Color = Color4.Yellow;
       Lux.PointSize = 6f;

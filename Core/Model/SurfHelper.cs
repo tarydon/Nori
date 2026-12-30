@@ -111,14 +111,15 @@ class SurfaceMesher (E3Surface surf) {
    readonly Dictionary<Point2, int> mCache = new (new PointComparer (1e-6));
 
    List<int> GetTriangulation (List<Point2> pts, List<int> splits) {
-      if (splits.Count == 2 && mSurf is E3Cylinder cyl) {
+      if (splits.Count == 2 && mSurf is E3Cylinder or E3SweptSurface) {
          // We want to try and do a 'vertical bias' tessellation
          List<int> tris = [];
-         if (VertTessellate (pts.AsSpan (), tris, cyl.IsNormalFlipped ? -1 : 1)) {
+         bool flipped = mSurf is E3Cylinder cyl && cyl.IsNormalFlipped;
+         if (VertTessellate (pts.AsSpan (), tris, flipped ? -1 : 1)) {
             // If we're doing this simplified tessellation of a cylinder, we don't need any further
             // subdivision of the output triangles, so set MAXLEVEL to -1 to disable any 
             // subdivisions
-            MAXLEVEL = -1; mSurf.IsFastTess = true; mSurf.IsSelected = true;
+            MAXLEVEL = -1; mSurf.IsFastTess = true; 
             return tris;
          }
       }
