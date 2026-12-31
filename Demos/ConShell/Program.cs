@@ -22,8 +22,48 @@ class Program {
       for (int i = 0; i < names.Length; i++) {
          string name = names[i];
          Console.Write ($"{i + 1}. {name} ");
-         RegressionTest (name);
+         CheckCylinders (name);
          Console.WriteLine ();
+      }
+   }
+   static List<Point3> mTmp = [];
+
+   static void CheckCylinders (string name) {
+      var file = $"W:\\STEP\\{name}.stp";
+      var sr = new STEPReader (file) { ImportSpaceCurves = false };
+      try {
+         var model = sr.Load ();
+         var cylinders = model.DeepEnumEnts ().OfType<E3Cylinder> ().ToList ();
+         if (cylinders.Count == 0) { Move (name, "NO-CYLINDERS"); return; }
+         bool same = true;
+         foreach (var cyl in cylinders) {
+            mTmp.Clear ();
+            foreach (var c in cyl.Contours) c.Discretize (mTmp, Ent3.MeshQuality);
+            Bound3 b0 = new (mTmp);
+            
+            var mesh = cyl.Mesh;
+            if (cyl.IsFastTess) Console.Write ('.'); else Console.Write ('*');
+            if (!cyl.IsFastTess) { Move (name, "SLOW-TESS"); return; }
+            Bound3 b1 = mesh.Bound;
+
+            if (!EQ3 (b0, b1)) { Console.Write ($" {cyl.Id} "); same = false; }
+         }
+         if (same) Move (name, "PERFECT");
+
+         static bool EQ3 (Bound3 a, Bound3 b)
+            => EQ1 (a.X, b.X) && EQ1 (a.Y, b.Y) && EQ1 (a.Z, b.Z);
+
+         static bool EQ1 (Bound1 a, Bound1 b) {
+            if (!a.Min.EQ (b.Min, 0.1)) return false;
+            if (!a.Max.EQ (b.Max, 0.1)) return false;
+            return true; 
+         }
+
+      } catch (Exception e) {
+         Console.ForegroundColor = ConsoleColor.Yellow;
+         Console.Write ($" {e.Message}");
+         Console.ResetColor ();
+         Environment.Exit (-1);
       }
    }
 

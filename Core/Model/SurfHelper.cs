@@ -115,6 +115,16 @@ class SurfaceMesher (E3Surface surf) {
          // We want to try and do a 'vertical bias' tessellation
          List<int> tris = [];
          bool flipped = mSurf is E3Cylinder cyl && cyl.IsNormalFlipped;
+
+         if (mSurf is E3Cylinder cyl1) {
+            Dwg2 dwg = new ();
+            var pts2 = pts.Select (a => new Point2 (a.X * cyl1.Radius * 10, a.Y)).ToList ();
+            pts2.ForEach (dwg.Add);
+            dwg.Add (Poly.Lines (pts2, true));
+            DXFWriter.Save (dwg, "c:/etc/test.dxf");  // REMOVETHIS
+            Process.Start ("flux.exe", "c:\\etc\\test.dxf");
+         }
+
          if (VertTessellate (pts.AsSpan (), tris, flipped ? -1 : 1)) {
             // If we're doing this simplified tessellation of a cylinder, we don't need any further
             // subdivision of the output triangles, so set MAXLEVEL to -1 to disable any 
@@ -130,12 +140,6 @@ class SurfaceMesher (E3Surface surf) {
    // This does a 'vertically biased' triangulation of a simple CCW polygon
    // without holes, sweeping from left to right. 
    static bool VertTessellate (ReadOnlySpan<Point2> pts, List<int> tris, int ssign) {
-
-      var dwg = new Dwg2 ();  // REMOVETHIS
-      foreach (var pt in pts) dwg.Add (pt);
-      dwg.Add (Poly.Lines (pts.ToArray (), true));
-      DXFWriter.Save (dwg, "c:/etc/test.dxf");
-
       // Find the leftmost vertex, preferring the upper one
       int left = 0, n = pts.Length;
       if (pts[0].EQ (pts[n - 1])) n--;

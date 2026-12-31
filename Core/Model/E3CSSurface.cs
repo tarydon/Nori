@@ -256,7 +256,7 @@ public sealed class E3Cylinder : E3CSSurface {
       // where both the lines should be parallel to the cylinder axes, and the arcs have
       // normals aligned to the cylinder axis.
       IList<Contour3> input = _simplified != null ? _simplified : Contours;
-      if (input.Count != 1 || input[0].Curves.Length < 4) return null;
+      if (input.Count != 1 || input[0].Curves.Length != 4) return null;
       var arcs = input[0].Curves.OfType<Arc3> ().ToList (); if (arcs.Count != 2) return null;
       var lines = input[0].Curves.OfType<Line3> ().ToList ();
       for (int i = lines.Count - 1; i >= 1; i--) {
