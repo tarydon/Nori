@@ -503,6 +503,11 @@ public sealed class E3Sphere : E3CSSurface {
       return vec.Rotated (EAxis.Z, u);
    }
 
+   protected override Mesh3 BuildMesh (ETess eTess) {
+      if (Contours.Length == 0) return Mesh3.Sphere (CS.Org, Radius, Lib.TessChord[(int)eTess]);
+      return base.BuildMesh (eTess);
+   }
+
    // U is computed by first computing the longitude
    protected override Point2 GetUVCanonical (Point3 pt) {
       double u = GetUAxis (ref pt);       // First, bring pt into 0 longitude (and compute U)

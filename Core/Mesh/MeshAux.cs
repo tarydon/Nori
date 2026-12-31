@@ -56,6 +56,7 @@ public partial class Mesh3 {
    /// <param name="tolerance">Percentage mismatch (default is 0.1%)</param>
    public static Mesh3 Sphere (Point3 center, double radius, double tolerance = 0.001) {
       // All computations are done on 'unit sphere' of radius = 1 with center (0, 0)
+      tolerance /= radius;
       List<Vector3> pts = []; Dictionary<Vector3, int> dict = [];
       var (V, T, citer) = PickSeedData (tolerance); V.ForEach (v => Add (v));
       List<int> tries = [.. T], buf = [];

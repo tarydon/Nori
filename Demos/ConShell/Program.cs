@@ -91,7 +91,7 @@ class Program {
          Console.ForegroundColor = ConsoleColor.Yellow;
          Console.Write ($" {e.Message}");
          Console.ResetColor ();
-         Move (name, "CRASH-2");
+         Move (name, "NEW-CRASH");
       }
    }
 

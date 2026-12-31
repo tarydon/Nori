@@ -49,6 +49,15 @@ class StepTests {
       Assert.TextFilesEqual (NT.File ("STEP/DUMP/S05403.curl"), NT.TmpCurl);
    }
 
+   [Test (277, "5X-039: Importing only SpunSurface")]
+   void Test7 () {
+      var sr = new STEPReader (NT.File ("STEP/5X-039.stp")) { ImportSpaceCurves = false };
+      var model = sr.Load ();
+      model.Ents.RemoveIf (a => a is not E3SpunSurface);
+      CurlWriter.Save (model, NT.TmpCurl, "5X-039 : SpunSurfaces");
+      Assert.TextFilesEqual (NT.File ("STEP/DUMP/5X-039.Spun.curl"), NT.TmpCurl);
+   }
+
    void TestXYEtch (string file, int minSegs, bool checkPlanar = true) {
       var sr = new STEPReader (NT.File ($"STEP/{file}.stp"));
       var model = sr.Load ();

@@ -118,12 +118,13 @@ public partial class MainWindow : Window {
          Lib.Trace ($"File missing: {file}");
          return;
       }
-      E3Surface.MeshQuality = ETess.Medium;
+      E3Surface.MeshQuality = ETess.Coarse;
       TraceVN.It.Clear ();
       Lib.Whiteboard["FILENAME"] = Path.GetFileNameWithoutExtension (file);
       var sw = new Stopwatch ();
       var sr = new STEPReader (mFile = file);
-      // sr.OnlyTheseFaces.Add (9805); 
+      // sr.OnlyTheseFaces.Add (19463);
+      sr.ImportSpaceCurves = false;
       var model = sr.Load ();
       var loadTime = sw.ElapsedMilliseconds;
       mModel = model;

@@ -101,10 +101,10 @@ class TMesh3Build {
 
    [Test (149, "Mesh3.Sphere")]
    void Test3 () {
-      var mesh = Mesh3.Sphere ((1, 2, 0), 10, 0.01);
+      var mesh = Mesh3.Sphere ((1, 2, 0), 10, 0.1);
       mesh.SaveTMesh (NT.TmpTxt);
       Assert.TextFilesEqual ("Misc/sphere-10.tmesh", NT.TmpTxt);
-      mesh = Mesh3.Sphere ((1, 2, 0), 10, 0.02);
+      mesh = Mesh3.Sphere ((1, 2, 0), 10, 0.2);
       // Expecting octahedron selection with '2' subdivisions (384 = (8 * 4 * 4) * 3)
       mesh.Triangle.Length.Is (384);
    }

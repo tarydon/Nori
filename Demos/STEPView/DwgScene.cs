@@ -4,7 +4,7 @@ namespace STEPView;
 class DwgScene : Scene2 {
    public DwgScene (Dwg2 dwg) : base (Color4.Gray (208), dwg.Bound.InflatedF (1.1), null) {
       DXFWriter.Save (dwg, "c:/etc/test.dxf");
-      var gvn = new GroupVN ([new Dwg2VN (dwg), new DwgFillVN (dwg), TraceVN.It, new OpenNodeVN (dwg)]);
+      var gvn = new GroupVN ([new Dwg2VN (dwg), new DwgFillVN (dwg), TraceVN.It, new OpenNodeVN (dwg)]);     
       Root = gvn;
    }
 }

@@ -237,10 +237,32 @@ public partial class STEPReader {
             var sweepCS = new CoordSystem (genetrix.Start, vecx, vecy);
             genetrix *= Matrix3.From (in sweepCS);
             return new E3SweptSurface (nFace, trims, sweepCS, genetrix);
-         case SURFACE_OF_REVOLUTION or OFFSET_SURFACE:
+         case SURFACE_OF_REVOLUTION:
+            return DoSpunSurface (nFace, index, trims);
+         case OFFSET_SURFACE:
             return null!;  // TO-DO support these
       }
       throw new STEPException (16, kind);
+   }
+
+   Ent3 DoSpunSurface (int nFace, int index, ImmutableArray<Contour3> trims) {
+      var tr = TwoRef[index];
+      var genetrix = BRawCurve (tr.Item1);
+      var tr2 = TwoRef[GetIndex (tr.Item2, AXIS1_PLACEMENT)];
+      var org = Point3[GetIndex (tr2.Item1, CARTESIAN_POINT)];
+      var vecZ = Vector3[GetIndex (tr2.Item2, DIRECTION)];
+
+      double max = 0; Point3 best = org;
+      for (double f = 0; f <= 1.01; f += 0.5) {
+         Point3 pt = genetrix.GetPoint (f.Along (genetrix.Domain));
+         double dist = pt.DistToLine (org, org + vecZ);
+         if (dist > max) { max = dist; best = pt; }
+      }
+      var vecX = (best - best.SnappedToLine (org, org + vecZ)).Normalized ();
+      var vecY = vecZ * vecX;
+      var spinCS = new CoordSystem (org, vecX, vecY);
+      genetrix *= Matrix3.From (spinCS);
+      return new E3SpunSurface (nFace, trims, spinCS, genetrix);
    }
 
    Ent3 DoQuasiSurface (int id, int index, ImmutableArray<Contour3> trims, bool flipped) {

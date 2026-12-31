@@ -9,8 +9,8 @@ class TStepTess {
    [Test (267, "S00768: Cylinder FastTess")]
    void Test1 () => Test ("S00768", ETess.Coarse, 1237, 1272, 1240, 1262);
 
-   [Test (268, "5X-039: Cylinder, SweptSurface FastTess")]
-   void Test2 () => Test ("5X-039", ETess.Coarse, 16112, 16210, 20249, 19399, 15630, 19206);
+   [Test (268, "5X-039: Cylinder, SweptSurface FastTess, SpunSurface")]
+   void Test2 () => Test ("5X-039", ETess.Coarse, 16112, 16210, 20249, 19399, 15630, 19206, 19463, 20865);
 
    [Test (273, "S00604: SweptSurface FastTess")]
    void Test3 () => Test ("S00604", ETess.Medium, 1125, 1721, 400, 1214);
@@ -20,6 +20,9 @@ class TStepTess {
 
    [Test (275, "S00647: SweptSurface with rational NURBS curve")]
    void Test5 () => Test ("S00647", ETess.Medium, 21160);
+
+   [Test (276, "S06499: Sphere, some Cylinders")]
+   void Test6 () => Test ("S06499", ETess.Coarse, 477, 512);
 
    void Test (string s, ETess tess, params int[] ids) {
       var oldTess = Ent3.MeshQuality;
