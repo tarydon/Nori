@@ -123,6 +123,8 @@ public partial class STEPReader {
             Ellipse ell = Ellipse[index];
             var cs = MakeCoordSys (ell.CoordSys);
             return new Ellipse3 (0, cs, ell.RMajor, ell.RMinor, 0, Lib.TwoPI);
+         case COMPOUND: return DoNURBCurve (0, curve);
+         case TRIMMED_CURVE: return BTrimCurve (curve);
          default: throw new BadCaseException (kind);
       }
    }

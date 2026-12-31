@@ -20,7 +20,7 @@ namespace Nori;
 /// - Streaming indicates if this batch of vertices is stored in a RetainBuffer (long 
 ///   term storage, reused on multiple frames) or a StreamBuffer (transient vertices used only
 ///   on one frame)
-struct RBatch : IIndexed {
+partial struct RBatch : IIndexed {
    // Properties ---------------------------------------------------------------
    /// <summary>Implement IIndexed</summary>
    public int Idx { get; set; }
@@ -97,7 +97,8 @@ struct RBatch : IIndexed {
    /// RBatch's count in Issue()
    public static void IssueAll () {
       Sort ();
-      mStreaming.Clear (); 
+      mStreaming.Clear ();
+      StartTrace ();
       for (int i = 0, n = Staging.Count; i < n; i++) {
          var (b0, u0) = Staging[i];
          ref RBatch rb0 = ref mAll[b0];
@@ -122,6 +123,7 @@ struct RBatch : IIndexed {
             // contains all the batches that we want to stream using the same program and
             // the same set of uniforms
             Debug.Assert (!Lux.IsPicking && rb0.ICount == 0);
+            Trace ($"{shader.Pgm.Name}* Z={rb0.ZLevel} {mStreaming.Count} batches");
             shader.StreamBatches (mStreaming);
             foreach (var id in mStreaming) mAll.Release (id);
             mStreaming.Clear ();
@@ -129,9 +131,11 @@ struct RBatch : IIndexed {
             // Otherwise, rb0 is a retained-mode buffer, and we use the Issue call
             // here to output 'count' vertices (which is the sum of vertices of all
             // the buffers subsequent to rb0 that could get merged into this one)
+            Trace ($"{shader.Pgm.Name} Z={rb0.ZLevel} {count} vertices");
             rb0.Issue (u0, count);
          }
       }
+      EndTrace ();
    }
    // Helper used only during IssueAll call
    static List<int> mStreaming = [];
@@ -316,6 +320,17 @@ struct RBatch : IIndexed {
          return $"{shader.Pgm.Name}[{uniform}]  {Count} @ {Offset / shader.CBVertex}";
       }
    }
+
+   // Tracing ------------------------------------------------------------------
+   static partial void StartTrace ();
+   // static partial void StartTrace () => mTrace.Clear ();
+   static List<string> mTrace = [];
+
+   static partial void Trace (string s);
+   // static partial void Trace (string s) => mTrace.Add (s);
+
+   static partial void EndTrace ();
+   // static partial void EndTrace () => File.WriteAllLines ("N:/Bin/Trace.RBatch.txt", mTrace);
 
    // Nested types -------------------------------------------------------------
    // IComparer implementation used to sort the Staging area

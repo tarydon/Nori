@@ -123,6 +123,7 @@ public partial class MainWindow : Window {
       Lib.Whiteboard["FILENAME"] = Path.GetFileNameWithoutExtension (file);
       var sw = new Stopwatch ();
       var sr = new STEPReader (mFile = file);
+      // sr.OnlyTheseFaces.Add (9805); 
       var model = sr.Load ();
       var loadTime = sw.ElapsedMilliseconds;
       mModel = model;
@@ -233,6 +234,7 @@ class STEPScene : Scene3 {
          var str = Encoding.UTF8.GetString (raw);
 
          StringBuilder sb = new ();
+         if (ent.IsFastTess) sb.AppendLine ("**FastTess**");
          foreach (var con in ent.Contours) {
             sb.AppendLine ("Contour");
             Point3 pt = con.Curves[^1].End;
