@@ -21,7 +21,7 @@ public sealed class E3Cone : E3CSSurface {
    /// <summary>Construct a Cone, given a target CoordSystem and the tip Half-angle</summary>
    public E3Cone (int id, ImmutableArray<Contour3> trims, CoordSystem cs, double halfAngle) : base (id, trims, cs) {
       HalfAngle = halfAngle;
-      mFlags |= E3Flags.VLinear;
+      mFlags |= E3Flags.VLinear | E3Flags.UCyclic;
       PostLoad ();
    }
    E3Cone () { }
@@ -96,7 +96,7 @@ public sealed class E3Cylinder : E3CSSurface {
    /// <summary>Construct a Cylinder, given the target CoordSystem and the Radius</summary>
    public E3Cylinder (int id, ImmutableArray<Contour3> trims, CoordSystem cs, double radius, bool infacing = false) : base (id, trims, cs) {
       Radius = radius;
-      mFlags |= E3Flags.VLinear;
+      mFlags |= E3Flags.VLinear | E3Flags.UCyclic;
       if (infacing) mFlags |= E3Flags.FlipNormal;
    }
    E3Cylinder () { }
@@ -476,7 +476,10 @@ public sealed class E3Plane : E3CSSurface {
 public sealed class E3Sphere : E3CSSurface {
    // Constructors -------------------------------------------------------------
    /// <summary>Construct a Sphere, given the target CoordSystem and the Radius</summary>
-   public E3Sphere (int id, ImmutableArray<Contour3> trims, CoordSystem cs, double radius) : base (id, trims, cs) => Radius = radius;
+   public E3Sphere (int id, ImmutableArray<Contour3> trims, CoordSystem cs, double radius) : base (id, trims, cs) {
+      Radius = radius;
+      mFlags |= E3Flags.UCyclic;
+   }
    E3Sphere () { }
 
    // Properties ---------------------------------------------------------------
@@ -538,6 +541,7 @@ public sealed class E3SpunSurface : E3CSSurface {
       Generatrix = generatrix;
       if (Generatrix.IsOnXZPlane) mFlags |= E3Flags.GeneratrixFlat;
       else throw new ArgumentException ("Invalid generatrix for SpunSurface");
+      mFlags |= E3Flags.UCyclic;
    }
    E3SpunSurface () => Generatrix = null!;
 
@@ -680,8 +684,10 @@ public sealed class E3SweptSurface : E3CSSurface {
 public sealed class E3Torus : E3CSSurface {
    // Constructors -------------------------------------------------------------
    /// <summary>Construct a Torus, given the target CoordSystem, and the minor and major radii</summary>
-   public E3Torus (int id, ImmutableArray<Contour3> trims, CoordSystem cs, double rmajor, double rminor) : base (id, trims, cs)
-      => (RMajor, RMinor) = (rmajor, rminor);
+   public E3Torus (int id, ImmutableArray<Contour3> trims, CoordSystem cs, double rmajor, double rminor) : base (id, trims, cs) {
+      (RMajor, RMinor) = (rmajor, rminor);
+      mFlags |= E3Flags.UCyclic | E3Flags.VCyclic;
+   }
    E3Torus () { }
 
    // Properties ---------------------------------------------------------------

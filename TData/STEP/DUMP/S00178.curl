@@ -3,7 +3,7 @@
   Ents:[
     (E3Cylinder){
       Id:95
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -31,7 +31,7 @@
     }
     (E3Cylinder){
       Id:123
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -59,7 +59,7 @@
     }
     (E3Cylinder){
       Id:165
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -177,7 +177,7 @@
     }
     (E3Cylinder){
       Id:284
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -417,7 +417,7 @@
     }
     (E3Cylinder){
       Id:584
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -504,7 +504,7 @@
     }
     (E3Cylinder){
       Id:673
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -538,7 +538,7 @@
     }
     (E3Cylinder){
       Id:715
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -625,7 +625,7 @@
     }
     (E3Cylinder){
       Id:795
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -659,7 +659,7 @@
     }
     (E3Cylinder){
       Id:837
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -693,7 +693,7 @@
     }
     (E3Cylinder){
       Id:870
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -814,7 +814,7 @@
     }
     (E3Cylinder){
       Id:969
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -842,7 +842,7 @@
     }
     (E3Cylinder){
       Id:989
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -923,7 +923,7 @@
     }
     (E3Cylinder){
       Id:1047
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -1010,7 +1010,7 @@
     }
     (E3Cylinder){
       Id:1105
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -1118,7 +1118,7 @@
     }
     (E3Cylinder){
       Id:1161
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -1205,7 +1205,7 @@
     }
     (E3Cylinder){
       Id:1219
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -1333,7 +1333,7 @@
     }
     (E3Cylinder){
       Id:1281
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -1463,7 +1463,7 @@
     }
     (E3Cylinder){
       Id:1346
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -1610,7 +1610,7 @@
     }
     (E3Cylinder){
       Id:1437
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -1835,7 +1835,7 @@
     }
     (E3Cylinder){
       Id:1709
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -1900,7 +1900,7 @@
     }
     (E3Cylinder){
       Id:1773
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -1965,7 +1965,7 @@
     }
     (E3Cylinder){
       Id:1837
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2030,7 +2030,7 @@
     }
     (E3Cylinder){
       Id:1901
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2310,7 +2310,7 @@
     }
     (E3Cylinder){
       Id:2150
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2344,7 +2344,7 @@
     }
     (E3Cylinder){
       Id:2168
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2378,7 +2378,7 @@
     }
     (E3Cylinder){
       Id:2186
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2412,7 +2412,7 @@
     }
     (E3Cylinder){
       Id:2204
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2499,7 +2499,7 @@
     }
     (E3Cylinder){
       Id:2284
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2533,7 +2533,7 @@
     }
     (E3Cylinder){
       Id:2316
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2598,7 +2598,7 @@
     }
     (E3Cylinder){
       Id:2372
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2685,7 +2685,7 @@
     }
     (E3Cylinder){
       Id:2439
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2750,7 +2750,7 @@
     }
     (E3Cylinder){
       Id:2483
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2778,7 +2778,7 @@
     }
     (E3Cylinder){
       Id:2503
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2868,7 +2868,7 @@
     }
     (E3Cylinder){
       Id:2573
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2902,7 +2902,7 @@
     }
     (E3Cylinder){
       Id:2585
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -2967,7 +2967,7 @@
     }
     (E3Cylinder){
       Id:2649
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3076,7 +3076,7 @@
     }
     (E3Cylinder){
       Id:2749
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3279,7 +3279,7 @@
     }
     (E3Cylinder){
       Id:2866
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3307,7 +3307,7 @@
     }
     (E3Cylinder){
       Id:2886
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3335,7 +3335,7 @@
     }
     (E3Cylinder){
       Id:2906
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3363,7 +3363,7 @@
     }
     (E3Cylinder){
       Id:2926
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3391,7 +3391,7 @@
     }
     (E3Cylinder){
       Id:2959
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3425,7 +3425,7 @@
     }
     (E3Cylinder){
       Id:3001
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3459,7 +3459,7 @@
     }
     (E3Cylinder){
       Id:3029
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3487,7 +3487,7 @@
     }
     (E3Cylinder){
       Id:3057
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3515,7 +3515,7 @@
     }
     (E3Cylinder){
       Id:3074
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -3580,7 +3580,7 @@
     }
     (E3Cylinder){
       Id:3114
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -4085,7 +4085,7 @@
     }
     (E3Cylinder){
       Id:3283
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[

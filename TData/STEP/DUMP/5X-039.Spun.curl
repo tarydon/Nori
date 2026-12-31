@@ -3,7 +3,7 @@
   Ents:[
     (E3SpunSurface){
       Id:4420
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -59,7 +59,7 @@
     }
     (E3SpunSurface){
       Id:5756
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -148,7 +148,7 @@
     }
     (E3SpunSurface){
       Id:15973
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -234,7 +234,7 @@
     }
     (E3SpunSurface){
       Id:16051
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -291,7 +291,7 @@
     }
     (E3SpunSurface){
       Id:19463
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -337,7 +337,7 @@
     }
     (E3SpunSurface){
       Id:19520
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -383,7 +383,7 @@
     }
     (E3SpunSurface){
       Id:20671
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -445,7 +445,7 @@
     }
     (E3SpunSurface){
       Id:20865
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -521,7 +521,7 @@
     }
     (E3SpunSurface){
       Id:20900
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -609,7 +609,7 @@
     }
     (E3SpunSurface){
       Id:21050
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -667,7 +667,7 @@
     }
     (E3SpunSurface){
       Id:21131
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -729,7 +729,7 @@
     }
     (E3SpunSurface){
       Id:21164
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -760,7 +760,7 @@
     }
     (E3SpunSurface){
       Id:21415
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -836,7 +836,7 @@
     }
     (E3SpunSurface){
       Id:22153
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -912,7 +912,7 @@
     }
     (E3SpunSurface){
       Id:22210
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[
@@ -1016,7 +1016,7 @@
     }
     (E3SpunSurface){
       Id:22267
-      Flags:GeneratrixFlat
+      Flags:GeneratrixFlat,UCyclic
       Contours:[
         {
           Curves:[

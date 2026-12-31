@@ -60,7 +60,7 @@
     }
     (E3Cylinder){
       Id:292
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -128,7 +128,7 @@
     }
     (E3Cylinder){
       Id:323
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -389,7 +389,7 @@
     }
     (E3Cylinder){
       Id:473
-      Flags:VLinear
+      Flags:VLinear,UCyclic
       Contours:[
         {
           Curves:[
@@ -419,7 +419,7 @@
     }
     (E3Cylinder){
       Id:486
-      Flags:FlipNormal,VLinear
+      Flags:FlipNormal,VLinear,UCyclic
       Contours:[
         {
           Curves:[

@@ -34,7 +34,6 @@ class Program {
       try {
          var model = sr.Load ();
          var cylinders = model.DeepEnumEnts ().OfType<E3Cylinder> ().ToList ();
-         if (cylinders.Count == 0) { Move (name, "NO-CYLINDERS"); return; }
          bool same = true;
          foreach (var cyl in cylinders) {
             mTmp.Clear ();

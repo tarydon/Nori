@@ -140,6 +140,8 @@ public enum E3Flags : uint {
    ULinear = 1 << 4, VLinear = 1 << 5, NoStencil = 1 << 6, Colliding = 1 << 7, 
    ContourWindingChecked = 1 << 8, Overlap = 1 << 9, IsMinorTorus = 1 << 10,
    FastTess = 1 << 11,     // Tessellation computed by a fast-tessellator
+   UCyclic = 1 << 12,      // U parameter is cyclic, with period 2*PI
+   VCyclic = 1 << 13,      // V parameter is cyclic, with period 2*PI
 }
 #endregion
 
@@ -319,6 +321,10 @@ public abstract class E3Surface : Ent3 {
 
    /// <summary>Is the surface linear in the U parameter direction?</summary>
    public bool IsULinear => Get (E3Flags.ULinear);
+   /// <summary>
+   /// Is the surface cyclic in the U parameter (with period 2*PI)
+   /// </summary>
+   public bool IsUCyclic => Get (E3Flags.UCyclic);
    /// <summary>Is the surface linear in the V parameter dimension</summary>
    public bool IsVLinear => Get (E3Flags.VLinear);
 

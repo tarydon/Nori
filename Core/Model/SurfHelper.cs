@@ -111,11 +111,30 @@ class SurfaceMesher (E3Surface surf) {
    readonly Dictionary<Point2, int> mCache = new (new PointComparer (1e-6));
 
    List<int> GetTriangulation (List<Point2> pts, List<int> splits) {
+      if (mSurf.IsUCyclic) {
+         // If the surface is cyclic in U, we ensure that no two successive points in the
+         // contour are more than PI apart (correct wrap-around, locality of phase)
+         double mid = 0, min = 1e9, max = -min;
+         for (int i = 0; i < splits.Count - 1; i++) {
+            int a = splits[i], b = splits[i + 1];
+            for (int j = a; j < b; j++) {
+               double d = pts[j].X;
+               if (d < mid - Lib.PI) d += Lib.TwoPI;
+               else if (d > mid + Lib.PI) d -= Lib.TwoPI;
+               pts[j] = new (d, pts[j].Y);
+               min = Math.Min (min, d); max = Math.Max (max, d);
+               mid = d; 
+            }
+            mid = (min + max) / 2;
+         }
+      }
+
       if (splits.Count == 2 && mSurf is E3Cylinder or E3SweptSurface or E3SpunSurface) {
          // We want to try and do a 'vertical bias' tessellation
          List<int> tris = [];
          bool flipped = mSurf is E3Cylinder cyl && cyl.IsNormalFlipped;
 
+         /* DEBUG 261231
          if (mSurf is E3Cylinder cyl1) {
             Dwg2 dwg = new ();
             var pts2 = pts.Select (a => new Point2 (a.X * cyl1.Radius * 10, a.Y)).ToList ();
@@ -123,7 +142,7 @@ class SurfaceMesher (E3Surface surf) {
             dwg.Add (Poly.Lines (pts2, true));
             DXFWriter.Save (dwg, "c:/etc/test.dxf");  // REMOVETHIS
             Process.Start ("flux.exe", "c:\\etc\\test.dxf");
-         }
+         } */
 
          if (VertTessellate (pts.AsSpan (), tris, flipped ? -1 : 1)) {
             // If we're doing this simplified tessellation of a cylinder, we don't need any further

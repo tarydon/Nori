@@ -123,7 +123,7 @@ public partial class MainWindow : Window {
       Lib.Whiteboard["FILENAME"] = Path.GetFileNameWithoutExtension (file);
       var sw = new Stopwatch ();
       var sr = new STEPReader (mFile = file);
-      sr.OnlyTheseFaces.Add (99);
+      // sr.OnlyTheseFaces.Add (99);
       sr.ImportSpaceCurves = false;
       var model = sr.Load ();
       var loadTime = sw.ElapsedMilliseconds;

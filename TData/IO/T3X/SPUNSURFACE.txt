@@ -1,5 +1,5 @@
 E3SpunSurface
-Flags: FlipNormal, GeneratrixFlat
+Flags: FlipNormal, GeneratrixFlat, UCyclic
 Domain: 6.28319x1.90672@0,0
 Bound: 18.11523x18.11524x3.15791@13.88477,188,206.5
 Area: 269.126106

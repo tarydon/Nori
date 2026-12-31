@@ -35,6 +35,9 @@ class TUnfolder {
 
    [Test (265, "S00768.stp | Planes=8, Flexes=8, Polys=6")]
    void Test10 () => Test ("STEP/S00768.stp");
+
+   [Test (278, "S00132.stp | Planes=3, Flexes=2, Polys=1")]
+   void Test11 () => Test ("STEP/S00132.stp");
    
    void Test (string file) {
       var sb = new StringBuilder ();

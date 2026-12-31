@@ -1,5 +1,5 @@
 E3Cylinder
-Flags: FlipNormal, VLinear
+Flags: FlipNormal, VLinear, UCyclic
 Domain: 6.28319x41.3152@0,0
 Bound: 11.12004x41.24934x2.93244@-50.41336,18.53488,-0.72207
 Area: 244.974233

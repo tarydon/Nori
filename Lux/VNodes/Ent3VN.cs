@@ -83,7 +83,6 @@ public class E3MeshVN (E3Mesh mMesh) : Ent3VN (mMesh) {
 /// the IsTranslucent / NoStencil bits of the entity, we choose different Mesh rendering modes.
 public class E3SurfaceVN (E3Surface mSurface) : Ent3VN (mSurface) {
    public override void Draw () {
-      Streaming = true; 
       var mode = (mSurface.IsTranslucent, mSurface.NoStencil) switch {
          (true, true) => EShadeMode.GlassNoStencil,
          (true, false) => EShadeMode.Glass,
@@ -91,16 +90,6 @@ public class E3SurfaceVN (E3Surface mSurface) : Ent3VN (mSurface) {
          _ => EShadeMode.Phong,
       };
       Lux.Mesh (mSurface.Mesh, mode);
-
-      if (mSurface is E3CSSurface ecs) {
-         var cs = ecs.CS;
-         List<Point3> pts = [];
-         pts.Add (cs.Org); pts.Add (cs.Org + cs.VecX * 10);
-         pts.Add (cs.Org); pts.Add (cs.Org + cs.VecY * 5);
-         Lux.Color = Color4.Blue;
-         Lux.LineWidth = 6f;
-         Lux.Lines (pts.Select (a => (Vec3F)a).ToArray ());
-      }
    }
 }
 #endregion

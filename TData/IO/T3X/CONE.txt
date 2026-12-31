@@ -1,5 +1,5 @@
 E3Cone
-Flags: FlipNormal, VLinear
+Flags: FlipNormal, VLinear, UCyclic
 Domain: 6.28319x5.02285@0,47.28703
 Bound: 16.20132x40.93131x4.03809@193.7076,72.92189,-49.26613
 Area: 183.536443

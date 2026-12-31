@@ -1,0 +1,3 @@
+Surface model: 65 surfaces, 359x1308x283@1384,-3065,440
+Sheet metal model: 3 planes, 2 flexes, 359x1308x283@1384,-3065,440
+Drawing: 1 polys, 2 bends, 1353x273@-115,-390

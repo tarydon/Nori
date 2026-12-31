@@ -1,5 +1,5 @@
 E3Torus
-Flags: FlipNormal
+Flags: FlipNormal, UCyclic, VCyclic
 Domain: 6.28319x6.28319@0,0
 Bound: 34.85481x43.87333x14.8@50.44825,-144.10782,-64.29107
 Area: 996.601308
