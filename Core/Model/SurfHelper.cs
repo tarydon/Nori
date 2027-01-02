@@ -25,7 +25,7 @@ class SurfaceMesher (E3Surface surf) {
       }
       // Now we can use the 2D tessellator to compute the following:
       var uvs = pts.Select (mSurf.GetUV).ToList (); // Same as the set of pts, flattened to UV space
-      var tris = GetTriangulation (uvs, splits);
+      var tris = GetUVTessellation (uvs, splits);
       pts.Clear ();
       for (int i = 0; i < uvs.Count; i++) {
          var uv = uvs[i];
@@ -110,7 +110,7 @@ class SurfaceMesher (E3Surface surf) {
    }
    readonly Dictionary<Point2, int> mCache = new (new PointComparer (1e-6));
 
-   List<int> GetTriangulation (List<Point2> pts, List<int> splits) {
+   List<int> GetUVTessellation (List<Point2> pts, List<int> splits) {
       // First, adjust the list of UV points so we wrap around correctly in U or V, 
       // depending on the type of surface
       if (mSurf.IsUCyclic) AdjustCyclic (pts, splits, true);
@@ -118,7 +118,8 @@ class SurfaceMesher (E3Surface surf) {
       if (splits.Count > 2) goto Fallback;
 
       if (!mSurf.IsULinear && !mSurf.IsVLinear) {
-         QuadTessellate (pts);
+         List<int>? tris = new QuiltTessellator (mSurf, pts).Process ();
+         if (tris != null) return tris;
       }
 
       if (mSurf is E3Cylinder or E3SweptSurface or E3SpunSurface or E3Torus or E3Cone) {
@@ -138,12 +139,6 @@ class SurfaceMesher (E3Surface surf) {
 
    Fallback:
       return Lib.Tessellate (pts, splits);  // The indices (taken 3 at a time) forming the tessellation in UV space
-   }
-
-   static void QuadTessellate (List<Point2> pts) {
-      Dwg2 dwg = new ();
-      pts.ForEach (dwg.Add);
-      DXFWriter.Save (dwg, "c:/etc/test.dxf");
    }
 
    static void AdjustCyclic (List<Point2> pts, List<int> splits, bool uValue) {
@@ -211,7 +206,7 @@ class SurfaceMesher (E3Surface surf) {
    }
 
    // Nested types -------------------------------------------------------------
-   readonly struct Node (Point2 uv, Point3f pos, Vec3H normal) {
+   public readonly struct Node (Point2 uv, Point3f pos, Vec3H normal) {
       public readonly Point2 UV = uv;
       public readonly Point3f Pos = pos;
       public readonly Vec3H Normal = normal;
@@ -226,3 +221,138 @@ class SurfaceMesher (E3Surface surf) {
    double mTolerance;
 }
 #endregion
+
+class QuiltTessellator {
+   public QuiltTessellator (E3Surface surf, List<Point2> pts) { 
+      mSurf = surf; mBound = new (mPts = pts); mBoundary = new Node[mPts.Count];
+   }
+   readonly E3Surface mSurf;
+   readonly List<Point2> mPts;
+   Node[] mBoundary;
+   readonly Bound2 mBound;
+
+   public List<int>? Process () {
+      if (!Prepare ()) return null;
+      MakeGrid ();
+      MakeTriangles (); 
+      return null;
+   }
+
+   bool Prepare () {
+      // First, check if the set of points lies on a rectangular boundary
+      int anchor = -1;
+      double xm = mBound.Width / mPts.Count, ym = mBound.Height / mPts.Count;
+      double left = mBound.X.Min + xm, right = mBound.X.Max - xm, bottom = mBound.Y.Min + ym, top = mBound.Y.Max - ym;
+      for (int i = 0; i < mPts.Count; i++) {
+         Point2 pt = mPts[i];
+         int mask = 0;  // Bits 0..3 used for L R B T
+         if (pt.X < left) mask |= 1; else if (pt.X > right) mask |= 2;
+         if (pt.Y < bottom) mask |= 4; else if (pt.Y > top) mask |= 8;
+         if (mask == 0) return false;
+         if (mask == 5) {
+            if (anchor != -1) return false;
+            anchor = i;
+         }
+      }
+
+      // Now, anchor is the bottom left corner point. Check if the points are
+      // rotated the wrong way around by checking the next point
+      int n = mPts.Count;
+      Point2 p0 = mPts[anchor], p1 = mPts[(anchor + 1) % n], p2;
+      if (p1.Y - p0.Y > p1.X - p0.X) { mPts.Reverse (); anchor = mPts.Count - anchor - 1; }
+      var tmpPts = mPts.Roll (anchor).ToList ();
+
+      // Evaluate the boundary nodes
+      for (int i = 0; i < n; i++) mBoundary[i] = new Node (mSurf, tmpPts[i], i);
+
+      // Compute the 4 legs (bottom, right, top, left)
+      int tmp = 1;
+      p0 = tmpPts[0]; p1 = tmpPts[1]; p2 = tmpPts[2];
+      for (int i = 1; i < mPts.Count; i++) {
+         double cos = (p1 - p0).CosineTo (p2 - p1);
+         if (cos < 0.5) {
+            if (tmp == 4) return false;
+            mCorners[tmp++] = i; 
+         }
+         p0 = p1; p1 = p2; p2 = tmpPts[(i + 2) % n];
+      }
+      return true;
+   }
+
+   void MakeGrid () {
+      int n = mPts.Count, cBot = mCorners[1], cTop = mCorners[3] - mCorners[2],
+          cLeft = mCorners[0] + n - mCorners[3], cRight = mCorners[2] - mCorners[1];
+      mXDivs = Math.Max (cBot, cTop); mYDivs = Math.Max (cLeft, cRight);
+      mXDivs = (1 - 1.0 / (mYDivs + 1)).Along (Math.Min (cBot, cTop), mXDivs).RoundN ();
+      mYDivs = (1 - 1.0 / (mXDivs + 1)).Along (Math.Min (cLeft, cRight), mYDivs).RoundN ();
+      mGrid = new Node[(mXDivs + 1) * (mYDivs + 1)];
+
+      int idx = 0; 
+      double dx = mBound.X.Length / mXDivs, dy = mBound.Y.Length / mYDivs;
+      for (int y = 0; y <= mYDivs; y++) {
+         for (int x = 0; x <= mXDivs; x++) {
+            Point2 uv = new (mBound.X.Min + dx * x, mBound.Y.Min + dy * y);
+            if (y == 0) AddSnap (uv, 0, mCorners[1]);
+            else if (y == mYDivs) AddSnap (uv, mCorners[2], mCorners[3]);
+            else if (x == 0) AddSnap (uv, mCorners[3], n - 1);
+            else if (x == mXDivs) AddSnap (uv, mCorners[1], mCorners[2]);
+            else mGrid[idx] = new Node (mSurf, uv, -1);
+            idx++;
+         }
+      }
+
+      // Helpers ...........................................
+      void AddSnap (Point2 uv, int a, int b) {
+         double min = double.MaxValue; int iBest = 0;
+         Point3f pos = (Point3f)mSurf.GetPoint (uv);
+         for (int i = a; i <= b; i++) {
+            double dist = pos.DistToSq (mBoundary[i].Pos);
+            if (dist < min) { min = dist; iBest = i; if (min.IsZero ()) break; }
+         }
+         mGrid[idx] = mBoundary[iBest];
+      }
+   }
+
+   void MakeTriangles () {
+      Dwg2 dwg = new ();
+
+      int dy = mXDivs + 1;
+      for (int y = 0; y < mYDivs; y++) {
+         int x0 = y * dy;
+         for (int x = 0; x < mXDivs; x++) {
+            int a = x0 + x;
+            ref Node n0 = ref mGrid[a], n1 = ref mGrid[a + 1];
+            ref Node n2 = ref mGrid[a + dy + 1], n3 = ref mGrid[a + dy];
+            
+            dwg.Add (Poly.Lines ([n0.UV, n1.UV, n2.UV, n3.UV], true));
+            double d1 = n0.Pos.DistToSq (n2.Pos), d2 = n1.Pos.DistToSq (n3.Pos);
+            if (d1 < d2 * 1.05)
+               dwg.Add (Poly.Line (n0.UV, n2.UV));
+            else
+               dwg.Add (Poly.Line (n1.UV, n3.UV));
+         }
+      }
+      DXFWriter.Save (dwg, "c:/etc/test.dxf");
+      System.Diagnostics.Process.Start ("flux.exe", "c:/etc/test.dxf");
+   }
+
+   [InlineArray (4)] struct Int4 { int _elem0; }
+   Node[] mGrid = [];
+
+   struct Node {
+      public Node (E3Surface surf, Point2 uv, int n) {
+         UV = uv; N = n;
+         Pos = (Point3f)surf.GetPoint (uv); Vec = (Vec3H)surf.GetNormal (uv);
+      }
+
+      public override string ToString () => $"{N} {UV}";
+
+      public readonly Point2 UV;
+      public readonly Point3f Pos;
+      public readonly Vec3H Vec;
+      public int N;
+   }
+
+   Int4 mCorners;
+   int mXDivs, mYDivs;
+}

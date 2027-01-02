@@ -147,6 +147,8 @@ public static class Lib {
          Register (File.Exists (file) ? new ZipStmLocator ("nori:", file) : new FileStmLocator ("nori:", $"{DevRoot}/Wad/"));
          AddAssembly (Assembly.GetExecutingAssembly ());
          AddNamespace ("Nori"); AddNamespace ("System"); AddNamespace ("System.Collections.Generic");
+         if (Enum.TryParse<ETess> (NSettings.GetS ("MeshQuality"), out var tess))
+            Ent3.MeshQuality = tess;
       }
    }
    static bool sInited;

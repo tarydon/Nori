@@ -138,7 +138,7 @@ public class Style2 {
 /// <summary>Represents a layer in a drawing (used to assign color / linetype / visibility etc)</summary>
 public class Layer2 {
    Layer2 () => mName = "";
-   public Layer2 (string name, Color4 color, ELineType lineType)
+   public Layer2 (string name, Color4 color, ELineType lineType = ELineType.Continuous)
       => (mName, mColor, mLinetype) = (name, color, lineType);
 
    /// <summary>Layer name</summary>

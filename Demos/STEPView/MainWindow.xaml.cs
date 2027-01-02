@@ -118,7 +118,6 @@ public partial class MainWindow : Window {
          Lib.Trace ($"File missing: {file}");
          return;
       }
-      E3Surface.MeshQuality = ETess.Medium;
       TraceVN.It.Clear ();
       Lib.Whiteboard["FILENAME"] = Path.GetFileNameWithoutExtension (file);
       var sw = new Stopwatch ();
@@ -257,6 +256,7 @@ class STEPScene : Scene3 {
          mSelected.ForEach (a => a.IsSelected = false); mSelected.Clear ();
          ent.IsSelected = true; mSelected.Add (ent);
          mTessView.Ents = [.. mSelected.OfType<E3Surface> ()];
+         Lib.Trace ($"{ent.Mesh.Triangle.Length / 3} triangles, quality {Ent3.MeshQuality}");
       }
    }
 
@@ -272,9 +272,6 @@ class TessViewer : VNode {
    public E3Surface[] Ents { set { mEnts = value; Redraw (); } }
    E3Surface[] mEnts = [];
    List<Vec3F> mWire = [];
-
-   public override void SetAttributes () {
-   }
 
    public override void Draw () {
       mWire.Clear ();
@@ -310,10 +307,7 @@ class TessViewer : VNode {
             var uv = nurb.GetUV (pt);
             dwg.Add (uv);
          }
-
-         DXFWriter.Save (dwg, "c:/etc/test.dxf");
-
-         
+         DXFWriter.Save (dwg, "c:/etc/test.dxf");        
       }
    }
 }
