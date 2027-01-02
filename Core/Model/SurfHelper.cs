@@ -119,7 +119,7 @@ class SurfaceMesher (E3Surface surf) {
 
       if (!mSurf.IsULinear && !mSurf.IsVLinear) {
          List<int>? tris = new QuiltTessellator (mSurf, pts).Process ();
-         if (tris != null) return tris;
+         if (tris != null) { mSurf.IsFastTess = true; MAXLEVEL = -1; return tris; }
       }
 
       if (mSurf is E3Cylinder or E3SweptSurface or E3SpunSurface or E3Torus or E3Cone) {
@@ -234,8 +234,8 @@ class QuiltTessellator {
    public List<int>? Process () {
       if (!Prepare ()) return null;
       MakeGrid ();
-      MakeTriangles (); 
-      return null;
+      MakeTriangles ();
+      return mTris;
    }
 
    bool Prepare () {
@@ -260,14 +260,14 @@ class QuiltTessellator {
       int n = mPts.Count;
       Point2 p0 = mPts[anchor], p1 = mPts[(anchor + 1) % n], p2;
       if (p1.Y - p0.Y > p1.X - p0.X) { mPts.Reverse (); anchor = mPts.Count - anchor - 1; }
-      var tmpPts = mPts.Roll (anchor).ToList ();
+      var tmpPts = mPts.Roll (anchor).ToList (); mPts.Clear (); mPts.AddRange (tmpPts);
 
       // Evaluate the boundary nodes
-      for (int i = 0; i < n; i++) mBoundary[i] = new Node (mSurf, tmpPts[i], i);
+      for (int i = 0; i < n; i++) mBoundary[i] = new Node (mSurf, mPts[i], i);
 
       // Compute the 4 legs (bottom, right, top, left)
       int tmp = 1;
-      p0 = tmpPts[0]; p1 = tmpPts[1]; p2 = tmpPts[2];
+      p0 = mPts[0]; p1 = mPts[1]; p2 = mPts[2];
       for (int i = 1; i < mPts.Count; i++) {
          double cos = (p1 - p0).CosineTo (p2 - p1);
          if (cos < 0.5) {
@@ -313,27 +313,59 @@ class QuiltTessellator {
       }
    }
 
-   void MakeTriangles () {
-      Dwg2 dwg = new ();
+   List<int> mTris = [];
 
+   void MakeTriangles () {
       int dy = mXDivs + 1;
+      Dwg2 dwg = new ();
       for (int y = 0; y < mYDivs; y++) {
          int x0 = y * dy;
          for (int x = 0; x < mXDivs; x++) {
-            int a = x0 + x;
-            ref Node n0 = ref mGrid[a], n1 = ref mGrid[a + 1];
-            ref Node n2 = ref mGrid[a + dy + 1], n3 = ref mGrid[a + dy];
-            
-            dwg.Add (Poly.Lines ([n0.UV, n1.UV, n2.UV, n3.UV], true));
-            double d1 = n0.Pos.DistToSq (n2.Pos), d2 = n1.Pos.DistToSq (n3.Pos);
-            if (d1 < d2 * 1.05)
-               dwg.Add (Poly.Line (n0.UV, n2.UV));
-            else
-               dwg.Add (Poly.Line (n1.UV, n3.UV));
+            int a = x0 + x, b = a + 1, c = a + dy + 1, d = a + dy;
+            if (x == mXDivs - 1) DoQuad (b, c, d, a);
+            else if (y == mYDivs - 1) DoQuad (c, d, a, b, true);
+            else if (y == 0) DoQuad (a, b, c, d);
+            else if (x == 0) DoQuad (d, a, b, c);
+            else DoQuad (a, b, c, d);
          }
       }
+      for (int i = 0; i < mTris.Count; i += 3) {
+         Point2 a = mPts[mTris[i]], b = mPts[mTris[i + 1]], c = mPts[mTris[i + 2]];
+         dwg.Add (Poly.Lines ([a, b, c], true));
+      }
+
+      void DoQuad (int a, int b, int c, int d, bool dump = false) {
+         ref Node n0 = ref mGrid[a], n1 = ref mGrid[b], n2 = ref mGrid[c], n3 = ref mGrid[d];
+         if (n0.N != -1 && n1.N > n0.N + 1) {
+            Lib.Check (n1.N == n0.N + 2);
+            int p = AddNode (ref n0); n0 = ref mBoundary[n0.N + 1]; 
+            int q = AddNode (ref n0); int r = AddNode (ref n3);
+            AddTri (p, q, r);
+         }
+         double d1 = n0.Pos.DistToSq (n2.Pos), d2 = n1.Pos.DistToSq (n3.Pos);
+         if (d1 < d2 * 1.05) {
+            AddTri (AddNode (ref n0), AddNode (ref n1), AddNode (ref n2));
+            AddTri (AddNode (ref n0), AddNode (ref n2), AddNode (ref n3));
+         } else {
+            AddTri (AddNode (ref n1), AddNode (ref n3), AddNode (ref n0));
+            AddTri (AddNode (ref n1), AddNode (ref n2), AddNode (ref n3));
+         }
+      }
+
+      int AddNode (ref Node node) {
+         if (node.N == -1) { node.N = mPts.Count; mPts.Add (node.UV); }
+         return node.N;
+      }
+
+      void AddTri (int a, int b, int c) {
+         if (a == b || b == c || a == c) return;
+         mTris.Add (a); mTris.Add (b); mTris.Add (c);
+      }
+
+      var ents = dwg.Ents.Select (a => a * Matrix2.Scaling (10)).ToList ();
+      dwg.Ents.Clear (); dwg.Ents.AddRange (ents);
       DXFWriter.Save (dwg, "c:/etc/test.dxf");
-      System.Diagnostics.Process.Start ("flux.exe", "c:/etc/test.dxf");
+      // System.Diagnostics.Process.Start ("flux.exe", "c:/etc/test.dxf");
    }
 
    [InlineArray (4)] struct Int4 { int _elem0; }
