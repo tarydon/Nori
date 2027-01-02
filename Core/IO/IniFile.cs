@@ -116,3 +116,31 @@ public class IniFile {
    }
 }
 #endregion
+
+#region class NSettings ----------------------------------------------------------------------------
+/// <summary>This loads settings from the Nori.ini file</summary>
+static class NSettings {
+   /// <summary>Returns a 'string' setting - if not found, returns ""</summary>
+   public static string GetS (string name) {
+      if (!sDict.TryGetValue (name, out var value))
+         sDict.Add (name, value = sIni.GetS (name));
+      return value;
+   }
+
+   /// <summary>Returns a set of integers - if not found, returns []</summary>
+   public static int[] GetInts (string name) {
+      if (!sInts.TryGetValue (name, out var set)) {
+         var value = GetS (name);
+         if (value != "") set = [.. value.SplitCSV ().Select (a => a.ToInt ())];
+         else set = [];
+         sInts.Add (name, set);
+      }
+      return set;
+   }
+   static Dictionary<string, int[]> sInts = [];
+
+   // Implementation -----------------------------------------------------------
+   static Dictionary<string, string> sDict = [];
+   static IniFile sIni = new (Lib.GetLocalFile ("Nori.ini"), "Debug");
+}
+#endregion

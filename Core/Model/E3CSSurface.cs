@@ -542,6 +542,7 @@ public sealed class E3SpunSurface : E3CSSurface {
       if (Generatrix.IsOnXZPlane) mFlags |= E3Flags.GeneratrixFlat;
       else throw new ArgumentException ("Invalid generatrix for SpunSurface");
       mFlags |= E3Flags.UCyclic;
+      if (generatrix is Line3) mFlags |= E3Flags.VLinear;
    }
    E3SpunSurface () => Generatrix = null!;
 
@@ -595,6 +596,7 @@ public sealed class E3SweptSurface : E3CSSurface {
       Generatrix = genetrix;
       if (Generatrix.IsOnXYPlane) mFlags |= E3Flags.GeneratrixFlat;
       mFlags |= E3Flags.VLinear;
+      if (genetrix is Arc3) mFlags |= E3Flags.UCyclic;
    }
    E3SweptSurface () => Generatrix = null!;
 

@@ -111,54 +111,63 @@ class SurfaceMesher (E3Surface surf) {
    readonly Dictionary<Point2, int> mCache = new (new PointComparer (1e-6));
 
    List<int> GetTriangulation (List<Point2> pts, List<int> splits) {
-      if (mSurf.IsUCyclic) {
-         // If the surface is cyclic in U, we ensure that no two successive points in the
-         // contour are more than PI apart (correct wrap-around, locality of phase)
-         double mid = 0, min = 1e9, max = -min;
-         for (int i = 0; i < splits.Count - 1; i++) {
-            int a = splits[i], b = splits[i + 1];
-            for (int j = a; j < b; j++) {
-               double d = pts[j].X;
-               if (d < mid - Lib.PI) d += Lib.TwoPI;
-               else if (d > mid + Lib.PI) d -= Lib.TwoPI;
-               pts[j] = new (d, pts[j].Y);
-               min = Math.Min (min, d); max = Math.Max (max, d);
-               mid = d; 
-            }
-            mid = (min + max) / 2;
-         }
+      // First, adjust the list of UV points so we wrap around correctly in U or V, 
+      // depending on the type of surface
+      if (mSurf.IsUCyclic) AdjustCyclic (pts, splits, true);
+      if (mSurf.IsVCyclic) AdjustCyclic (pts, splits, false);
+      if (splits.Count > 2) goto Fallback;
+
+      if (!mSurf.IsULinear && !mSurf.IsVLinear) {
+         QuadTessellate (pts);
       }
 
-      if (splits.Count == 2 && mSurf is E3Cylinder or E3SweptSurface or E3SpunSurface) {
+      if (mSurf is E3Cylinder or E3SweptSurface or E3SpunSurface or E3Torus or E3Cone) {
          // We want to try and do a 'vertical bias' tessellation
          List<int> tris = [];
          bool flipped = mSurf is E3Cylinder cyl && cyl.IsNormalFlipped;
 
-         /* DEBUG 261231
-         if (mSurf is E3Cylinder cyl1) {
-            Dwg2 dwg = new ();
-            var pts2 = pts.Select (a => new Point2 (a.X * cyl1.Radius * 10, a.Y)).ToList ();
-            pts2.ForEach (dwg.Add);
-            dwg.Add (Poly.Lines (pts2, true));
-            DXFWriter.Save (dwg, "c:/etc/test.dxf");  // REMOVETHIS
-            Process.Start ("flux.exe", "c:\\etc\\test.dxf");
-         } */
-
-         if (VertTessellate (pts.AsSpan (), tris, flipped ? -1 : 1)) {
+         if (VertTessellate (pts.AsSpan (), tris)) {
             // If we're doing this simplified tessellation of a cylinder, we don't need any further
             // subdivision of the output triangles, so set MAXLEVEL to -1 to disable any 
             // subdivisions
-            if (mSurf is not E3SpunSurface) MAXLEVEL = -1; 
+            if (mSurf is E3Cylinder or E3SweptSurface or E3Cone) MAXLEVEL = -1; 
             mSurf.IsFastTess = true; 
             return tris;
          }
       }
+
+   Fallback:
       return Lib.Tessellate (pts, splits);  // The indices (taken 3 at a time) forming the tessellation in UV space
+   }
+
+   static void QuadTessellate (List<Point2> pts) {
+      Dwg2 dwg = new ();
+      pts.ForEach (dwg.Add);
+      DXFWriter.Save (dwg, "c:/etc/test.dxf");
+   }
+
+   static void AdjustCyclic (List<Point2> pts, List<int> splits, bool uValue) {
+      // If the surface is cyclic in U or V, we ensure that no two successive points
+      // in the contour are more than PI apart (correct wrap-around, locality of phase)
+      double mid = 0, min = 1e9, max = -min;
+      for (int i = 0; i < splits.Count - 1; i++) {
+         int a = splits[i], b = splits[i + 1];
+         for (int j = a; j < b; j++) {
+            double d = uValue ? pts[j].X : pts[j].Y;
+            if (d < mid - Lib.PI) d += Lib.TwoPI;
+            else if (d > mid + Lib.PI) d -= Lib.TwoPI;
+            if (uValue) pts[j] = new (d, pts[j].Y);
+            else pts[j] = new (pts[j].X, d);
+            min = Math.Min (min, d); max = Math.Max (max, d);
+            mid = d;
+         }
+         mid = (min + max) / 2;
+      }
    }
 
    // This does a 'vertically biased' triangulation of a simple CCW polygon
    // without holes, sweeping from left to right. 
-   static bool VertTessellate (ReadOnlySpan<Point2> pts, List<int> tris, int ssign) {
+   static bool VertTessellate (ReadOnlySpan<Point2> pts, List<int> tris) {
       // Find the leftmost vertex, preferring the upper one
       int left = 0, n = pts.Length;
       if (pts[0].EQ (pts[n - 1])) n--;

@@ -33,21 +33,21 @@ class Program {
       var sr = new STEPReader (file) { ImportSpaceCurves = false };
       try {
          var model = sr.Load ();
-         var cylinders = model.DeepEnumEnts ().OfType<E3Cylinder> ().ToList ();
+         var surfaces = model.DeepEnumEnts ().OfType<E3Torus> ().ToList ();
+         if (surfaces.Count == 0) { Move (name, "NO-TORUS"); return; }
          bool same = true;
-         foreach (var cyl in cylinders) {
+         foreach (var cyl in surfaces) {
             mTmp.Clear ();
             foreach (var c in cyl.Contours) c.Discretize (mTmp, Ent3.MeshQuality);
             Bound3 b0 = new (mTmp);
             
             var mesh = cyl.Mesh;
             if (cyl.IsFastTess) Console.Write ('.'); else Console.Write ('*');
-            if (!cyl.IsFastTess) { Move (name, "SLOW-TESS"); return; }
             Bound3 b1 = mesh.Bound;
 
             if (!EQ3 (b0, b1)) { Console.Write ($" {cyl.Id} "); same = false; }
          }
-         if (same) Move (name, "PERFECT");
+//          if (same) Move (name, "PERFECT");
 
          static bool EQ3 (Bound3 a, Bound3 b)
             => EQ1 (a.X, b.X) && EQ1 (a.Y, b.Y) && EQ1 (a.Z, b.Z);

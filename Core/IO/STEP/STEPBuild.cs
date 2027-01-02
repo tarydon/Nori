@@ -167,7 +167,10 @@ public partial class STEPReader {
       var shell = Ints[GetIndex (nShell, CLOSED_SHELL, OPEN_SHELL)];
       foreach (var n in shell.Items) {
          if (OnlyTheseFaces.Count > 0 && !OnlyTheseFaces.Contains (n)) continue;
-         if (DoFace (n) is { } ent) mEnts.Add (ent);
+         if (DoFace (n) is { } ent) {
+            if (TypeFilter != null && ent.GetType ().Name != TypeFilter) continue; 
+            mEnts.Add (ent);
+         }
       }
 
       if (mScale != 1) {

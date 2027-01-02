@@ -321,12 +321,12 @@ public abstract class E3Surface : Ent3 {
 
    /// <summary>Is the surface linear in the U parameter direction?</summary>
    public bool IsULinear => Get (E3Flags.ULinear);
-   /// <summary>
-   /// Is the surface cyclic in the U parameter (with period 2*PI)
-   /// </summary>
+   /// <summary>Is the surface cyclic in the U parameter (with period 2*PI)</summary>
    public bool IsUCyclic => Get (E3Flags.UCyclic);
    /// <summary>Is the surface linear in the V parameter dimension</summary>
    public bool IsVLinear => Get (E3Flags.VLinear);
+   /// <summary>Is the surface cyclic in the V parameter (with period 2*PI)</summary>
+   public bool IsVCyclic => Get (E3Flags.VCyclic);
 
    /// <summary>Was the tessellation computed by a 'fast-tess' optimized algorithm?</summary>
    public bool IsFastTess { get => Get (E3Flags.FastTess); set => Set (E3Flags.FastTess, value); }

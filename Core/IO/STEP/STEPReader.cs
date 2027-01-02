@@ -23,6 +23,8 @@ public partial class STEPReader {
       if (sDict.Count == 0) 
          for (var ed = _FIRST + 1; ed < _LAST; ed++) 
             sDict.Add (ed.ToString (), ed);
+      OnlyTheseFaces.AddRange (NSettings.GetInts ("STEPFaceFilter")); // Do all this only on developer builds
+      TypeFilter = NSettings.GetS ("STEPTypeFilter"); if (TypeFilter == "") TypeFilter = null;
    }
 
    // Properties ---------------------------------------------------------------
@@ -33,6 +35,9 @@ public partial class STEPReader {
    /// These are the indices of the ADVANCED_FACE or FACE_SURFACE entities corresponding
    /// to the faces. If this list is empty, all faces are imported
    public readonly List<int> OnlyTheseFaces = [];
+
+   /// <summary>If set, then only entities of this type (like "E3Cone") are imported</summary>
+   public string? TypeFilter;
 
    // Methods ------------------------------------------------------------------
    /// <summary>Loads and returns the Model3</summary>
